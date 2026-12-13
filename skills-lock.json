@@ -1,11 +1,43 @@
 {
   "skills": {
+    "find-skills": {
+      "commit": "d6a9216cb6f70efaec9906aa923dd4a3d4b1f5a3",
+      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
+      "installMode": "copy",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
     "frontend-design": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
       "installMode": "copy",
       "skillPath": "skills/frontend-design/SKILL.md",
       "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "grill-me": {
+      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
+      "installMode": "copy",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "systematic-debugging": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "14693affd1af7c3c480d49856f25f3315dd19c418d9ec554da4890f533825153",
+      "installMode": "copy",
+      "skillPath": "skills/systematic-debugging/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "installMode": "copy",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     }
   },

@@ -7,7 +7,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - v1 funcionando: registrar sesiones (fecha, tema, minutos), racha actual, mejor racha, total de minutos de la semana, días estudiados este mes, mapa de calor (spec 001) y lista de sesiones.
 - Datos en localStorage, clave `diario-estudio-sesiones`.
 - Tests de lógica pura con `node --test` en `tests/`.
-- Harness completo del curso: AGENTS.md, esta memoria, `docs/constitution.md`, skills `sdd` y `local-dates`, comandos `/sdd-*` y `/feature`, agentes coordinator/planner/implementer/reviewer, y MCPs de Chrome DevTools y Context7 declarados en `opencode.json`. Skill de terceros `frontend-design` (Anthropic, vía skills.sh) instalada en `.agents/skills/frontend-design/` con su `skills-lock.json`.
+- Harness completo del curso: AGENTS.md, esta memoria, `docs/constitution.md`, skills `sdd` y `local-dates`, comandos `/sdd-*` y `/feature`, agentes coordinator/planner/implementer/reviewer, y MCPs de Chrome DevTools y Context7 declarados en `opencode.json`. Starter pack de terceros vía skills.sh instalado en `.agents/skills/` (con `skills-lock.json`): `frontend-design` (Anthropic), `find-skills` y `web-design-guidelines` (Vercel), `grill-me` (Matt Pocock) y `systematic-debugging` (obra).
 
 ## Decisiones (y por qué)
 
