@@ -18,11 +18,12 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Fechas siempre locales (`formatLocalDate`/`parseLocalDate` con getters locales y `setDate`): nunca `toISOString()` ni `new Date("AAAA-MM-DD")` (UTC desplaza el día).
 - Primera versión de este repo de reproducción se hizo con React/Vite; se descartó al contrastarla con los apuntes oficiales (Días 1–3), que mandan HTML/CSS/JS puro.
 - Sección `## Memoria` en `AGENTS.md` (Apuntes Día 1, p. 17): leer este archivo al empezar y actualizarlo al terminar cada tarea, porque la memoria entre sesiones no existe si no se escribe. Si una decisión se vuelve regla permanente, proponer moverla a `AGENTS.md`.
+- Mejor racha calculada siempre desde las sesiones (`calculateBestStreak`): días únicos ≤ hoy (futuras fuera), sin campo persistido nuevo, porque la fuente de verdad sigue siendo el array de sesiones y así no hay nada que migrar.
 
 ## Aprendizajes y errores a evitar
 
 - La racha se calcula sobre días únicos (varias sesiones el mismo día = 1 día) y las fechas futuras no suman.
-- Si hoy no hay sesión pero ayer sí, la racha sigue viva hasta que termina el día.
+- Si hoy no hay sesión pero ayer sí, la racha sigue viva hasta que termina el día; esa misma seguidilla también puede ser la mejor racha.
 
 ## Próximos pasos
 

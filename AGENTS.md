@@ -23,7 +23,7 @@ Web estática para registrar sesiones de estudio y ver la racha 🔥. Proyecto d
 ## Trampas
 
 - **Fechas siempre locales.** Nunca `toISOString()` ni `new Date("AAAA-MM-DD")` (UTC desplaza el día) ni milisegundos para sumar días. Reutiliza `formatLocalDate`/`parseLocalDate`/`addDays` de `app.js` (skill `local-dates`).
-- **Racha:** días únicos con sesión (varias el mismo día = 1), terminan hoy; si hoy no hay pero ayer sí, sigue viva; las futuras no suman.
+- **Racha:** días únicos con sesión (varias el mismo día = 1), terminan hoy; si hoy no hay pero ayer sí, sigue viva; las futuras no suman. La mejor racha (`calculateBestStreak`) es la seguidilla más larga de esos días (la que termina ayer también cuenta), calculada siempre: no se guarda ningún campo nuevo.
 - **Datos:** `localStorage`, clave `diario-estudio-sesiones`, array de `{date:"AAAA-MM-DD", topic, minutes}`. `normalizeSessions` descarta lo inválido; cambiar la forma sin compatibilidad borra el historial del usuario. Para empezar de cero: DevTools → Application → Local Storage → borrar esa clave.
 - Interfaz y documentación en español; identificadores de código en inglés.
 

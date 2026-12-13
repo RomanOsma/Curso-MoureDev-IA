@@ -100,6 +100,11 @@ test('mejor racha: la seguidilla más larga (ignorando futuras)', () => {
   assert.equal(Diary.calculateBestStreak(sessions, TODAY), 4);
 });
 
+test('mejor racha: sin sesiones = 0 y varias el mismo día cuentan 1', () => {
+  assert.equal(Diary.calculateBestStreak([], TODAY), 0);
+  assert.equal(Diary.calculateBestStreak([s(TODAY, 10), s(TODAY, 20), s(TODAY, 15)], TODAY), 1);
+});
+
 test('minutosThisWeek: suma lunes..hoy, ignora antes/futuro', () => {
   const sessions = [
     s('2026-12-06', 99), // domingo ANTERIOR a esta semana
