@@ -7,7 +7,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - v1 funcionando: registrar sesiones (fecha, tema, minutos), racha actual, mejor racha, total de minutos de la semana, días estudiados este mes, mapa de calor (spec 001) y lista de sesiones.
 - Datos en localStorage, clave `diario-estudio-sesiones`.
 - Tests de lógica pura con `node --test` en `tests/`.
-- Harness completo del curso: AGENTS.md, esta memoria, `docs/constitution.md`, skills `sdd` y `local-dates`, comandos `/sdd-*` y `/feature`, agentes coordinator/planner/implementer/reviewer, y MCPs de Chrome DevTools y Context7 declarados en `opencode.json`.
+- Harness completo del curso: AGENTS.md, esta memoria, `docs/constitution.md`, skills `sdd` y `local-dates`, comandos `/sdd-*` y `/feature`, agentes coordinator/planner/implementer/reviewer, y MCPs de Chrome DevTools y Context7 declarados en `opencode.json`. Skill de terceros `frontend-design` (Anthropic, vía skills.sh) instalada en `.agents/skills/frontend-design/` con su `skills-lock.json`.
 
 ## Decisiones (y por qué)
 
@@ -19,10 +19,11 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Primera versión de este repo de reproducción se hizo con React/Vite; se descartó al contrastarla con los apuntes oficiales (Días 1–3), que mandan HTML/CSS/JS puro.
 - Sección `## Memoria` en `AGENTS.md` (Apuntes Día 1, p. 17): leer este archivo al empezar y actualizarlo al terminar cada tarea, porque la memoria entre sesiones no existe si no se escribe. Si una decisión se vuelve regla permanente, proponer moverla a `AGENTS.md`.
 - Mejor racha calculada siempre desde las sesiones (`calculateBestStreak`): días únicos ≤ hoy (futuras fuera), sin campo persistido nuevo, porque la fuente de verdad sigue siendo el array de sesiones y así no hay nada que migrar.
+- Días estudiados este mes derivados siempre de las sesiones (`studyDaysThisMonth`): corte por prefijo local `AAAA-MM` sobre los días únicos ≤ hoy, sin campo nuevo, por la misma razón (una sola fuente de verdad).
 
 ## Aprendizajes y errores a evitar
 
-- La racha se calcula sobre días únicos (varias sesiones el mismo día = 1 día) y las fechas futuras no suman.
+- La racha se calcula sobre días únicos (varias sesiones el mismo día = 1 día) y las fechas futuras no suman; el conteo del mes filtra por prefijo local `AAAA-MM` tras `uniqueStudyDays`, así las futuras del mismo mes quedan fuera.
 - Si hoy no hay sesión pero ayer sí, la racha sigue viva hasta que termina el día; esa misma seguidilla también puede ser la mejor racha.
 - En Windows, los `.md` creados con `Set-Content -Encoding UTF8` (PowerShell 5.1) llevan BOM UTF-8 y el frontmatter `---` dejaba de reconocerse (los comandos `/feature`, `/sdd-*` no aparecían): guardar siempre UTF-8 **sin BOM**.
 
