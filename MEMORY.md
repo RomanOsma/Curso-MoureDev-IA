@@ -24,6 +24,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 - La racha se calcula sobre días únicos (varias sesiones el mismo día = 1 día) y las fechas futuras no suman.
 - Si hoy no hay sesión pero ayer sí, la racha sigue viva hasta que termina el día; esa misma seguidilla también puede ser la mejor racha.
+- En Windows, los `.md` creados con `Set-Content -Encoding UTF8` (PowerShell 5.1) llevan BOM UTF-8 y el frontmatter `---` dejaba de reconocerse (los comandos `/feature`, `/sdd-*` no aparecían): guardar siempre UTF-8 **sin BOM**.
 
 ## Próximos pasos
 

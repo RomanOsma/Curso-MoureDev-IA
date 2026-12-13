@@ -1,4 +1,4 @@
-﻿---
+---
 description: SDD · Entrevista y genera la spec (uso: /sdd-spec 002-nombre idea inicial)
 agent: plan
 ---

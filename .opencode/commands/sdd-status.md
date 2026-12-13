@@ -1,4 +1,4 @@
-﻿---
+---
 description: SDD · Dónde estamos — fase actual y siguiente paso de una spec
 agent: plan
 ---

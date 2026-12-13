@@ -1,4 +1,4 @@
-﻿---
+---
 description: SDD · Genera el plan técnico de una spec aprobada
 agent: plan
 ---

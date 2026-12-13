@@ -1,4 +1,4 @@
-﻿---
+---
 description: SDD · Nuevo requisito — primero la spec, luego el código
 agent: plan
 ---

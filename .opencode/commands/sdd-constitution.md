@@ -1,4 +1,4 @@
-﻿---
+---
 description: SDD · Propone la constitución del proyecto (principios innegociables)
 agent: plan
 ---

@@ -1,4 +1,4 @@
-﻿---
+---
 description: SDD · Revisa la spec como un QA (solo detecta, no resuelve)
 agent: plan
 ---

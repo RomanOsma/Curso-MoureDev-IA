@@ -1,4 +1,4 @@
-﻿---
+---
 description: SDD · Valida la spec RF por RF (tests + Chrome DevTools)
 agent: build
 ---

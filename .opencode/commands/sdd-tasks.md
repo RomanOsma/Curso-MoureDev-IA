@@ -1,4 +1,4 @@
-﻿---
+---
 description: SDD · Divide el plan en tareas pequeñas y verificables
 agent: plan
 ---
