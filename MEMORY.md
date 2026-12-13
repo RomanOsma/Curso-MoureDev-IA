@@ -17,6 +17,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - `app.js` es un script clásico que además exporta con `module.exports` si existe: así el mismo archivo sirve en el navegador y en Node.
 - Fechas siempre locales (`formatLocalDate`/`parseLocalDate` con getters locales y `setDate`): nunca `toISOString()` ni `new Date("AAAA-MM-DD")` (UTC desplaza el día).
 - Primera versión de este repo de reproducción se hizo con React/Vite; se descartó al contrastarla con los apuntes oficiales (Días 1–3), que mandan HTML/CSS/JS puro.
+- Sección `## Memoria` en `AGENTS.md` (Apuntes Día 1, p. 17): leer este archivo al empezar y actualizarlo al terminar cada tarea, porque la memoria entre sesiones no existe si no se escribe. Si una decisión se vuelve regla permanente, proponer moverla a `AGENTS.md`.
 
 ## Aprendizajes y errores a evitar
 

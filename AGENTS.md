@@ -4,7 +4,7 @@ Web estática para registrar sesiones de estudio y ver la racha 🔥. Proyecto d
 
 ## Antes de tocar código
 
-- Lee `MEMORY.md` (estado y decisiones), `docs/constitution.md` (6 principios) y la spec activa en `specs/NNN-*/`.
+- Lee `docs/constitution.md` (6 principios) y la spec activa en `specs/NNN-*/` (y `MEMORY.md`, ver sección Memoria).
 - Estado SDD: `001-heat-map` está implementada (T1–T3 ✅); falta T4, la validación RF por RF. No la reimplementes.
 
 ## Comandos (verificados en este repo)
@@ -27,6 +27,14 @@ Web estática para registrar sesiones de estudio y ver la racha 🔥. Proyecto d
 - **Datos:** `localStorage`, clave `diario-estudio-sesiones`, array de `{date:"AAAA-MM-DD", topic, minutes}`. `normalizeSessions` descarta lo inválido; cambiar la forma sin compatibilidad borra el historial del usuario. Para empezar de cero: DevTools → Application → Local Storage → borrar esa clave.
 - Interfaz y documentación en español; identificadores de código en inglés.
 
+## Memoria
+
+- Al empezar, lee `MEMORY.md` para conocer el estado del proyecto y las decisiones tomadas.
+- Al terminar una tarea, actualízalo: estado actual, decisiones importantes (con su porqué) y errores a evitar.
+- Mantenlo breve (máximo ~50 líneas): resume o elimina lo que ya no aporte.
+- Si algo se convierte en una regla permanente, propón moverlo a `AGENTS.md` en lugar de dejarlo en la memoria.
+- No guardes nunca datos sensibles (claves, tokens, datos personales).
+
 ## SDD y harness (rutas exactas del curso)
 
 - Una tarea cada vez, tests primero y en rojo, luego código, `node --test` en verde, marcar la tarea y parar (`/sdd-implement`). Spec/plan/tasks y clarificación van con el agente `plan`; implementación y validación con `build` (comandos `/sdd-*` en `.opencode/commands/`).
@@ -37,7 +45,7 @@ Web estática para registrar sesiones de estudio y ver la racha 🔥. Proyecto d
 
 ## Límites y verificación
 
-- ✅ Siempre: reglas de fechas/racha, textos en español, móvil 375 px sin romper (el mapa hace scroll horizontal), actualizar `MEMORY.md` al terminar (máx. ~50 líneas, sin datos sensibles).
+- ✅ Siempre: reglas de fechas/racha, textos en español, móvil 375 px sin romper (el mapa hace scroll horizontal), actualizar `MEMORY.md` al terminar cada tarea.
 - ⚠️ Pregunta antes: crear archivos nuevos o cambiar el formato de los datos guardados.
 - 🚫 Nunca: dependencias, frameworks, build ni secretos en archivos versionados.
 - Verificación: `node --test` en verde + probar la interfaz (MCP Chrome DevTools si está activo, o abrir `index.html`): flujo principal, consola sin errores y vista móvil.
