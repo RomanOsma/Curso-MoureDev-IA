@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diario de Estudio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="layout">
+    <header class="hero">
+      <h1>Diario de Estudio</h1>
+      <p class="subtitle">Registra tus sesiones y mira tu racha crecer 🔥</p>
+      <div class="streak-box" aria-live="polite">
+        <span class="streak-fire" aria-hidden="true">🔥</span>
+        <span class="streak-number" id="streak-value">0</span>
+        <span class="streak-label" id="streak-label">días de racha</span>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <strong id="best-streak-value">0</strong>
+          <span>mejor racha</span>
+        </div>
+        <div class="hero-stat">
+          <strong id="week-minutes-value">0 min</strong>
+          <span>esta semana</span>
+        </div>
+        <div class="hero-stat">
+          <strong id="month-days-value">0</strong>
+          <span>días este mes</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title">Registrar una sesión</h2>
+      <form id="session-form" novalidate>
+        <label for="date-input">Fecha</label>
+        <input type="date" id="date-input" name="date" required />
+
+        <label for="topic-input">Tema</label>
+        <input type="text" id="topic-input" name="topic" placeholder="Ej.: Fracciones equivalentes" required />
+
+        <label for="minutes-input">Minutos</label>
+        <input type="number" id="minutes-input" name="minutes" min="1" step="1" placeholder="30" required />
+
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <button type="submit" class="primary">Guardar sesión</button>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="heatmap-title">
+      <h2 id="heatmap-title">Mapa de calor</h2>
+      <p class="muted">Últimas 12 semanas · cuanto más intenso el color, más minutos ese día.</p>
+      <div id="heatmap" class="heatmap" role="img" aria-label="Mapa de calor de los últimos días estudiados"></div>
+      <div class="heatmap-legend" aria-hidden="true">
+        <span>Menos</span>
+        <span class="heat-day level-0"></span>
+        <span class="heat-day level-1"></span>
+        <span class="heat-day level-2"></span>
+        <span class="heat-day level-3"></span>
+        <span class="heat-day level-4"></span>
+        <span>Más</span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="list-title">
+      <h2 id="list-title">Sesiones</h2>
+      <p id="empty-state" class="muted">Todavía no hay sesiones. ¡Registra la primera!</p>
+      <ul id="sessions-list" class="sessions"></ul>
+    </section>
+
+    <footer class="muted center">
+      Tus sesiones se guardan solo en este navegador (localStorage).
+    </footer>
+  </main>
+  <!-- Sin type="module": debe funcionar abriendo el archivo con doble clic (file://) -->
+  <script src="app.js"></script>
+</body>
+</html>

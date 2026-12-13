@@ -1,0 +1,28 @@
+# MEMORY.md — Diario de Estudio
+
+Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no aporte.
+
+## Estado actual
+
+- v1 funcionando: registrar sesiones (fecha, tema, minutos), racha actual, mejor racha, total de minutos de la semana, días estudiados este mes, mapa de calor (spec 001) y lista de sesiones.
+- Datos en localStorage, clave `diario-estudio-sesiones`.
+- Tests de lógica pura con `node --test` en `tests/`.
+- Harness completo del curso: AGENTS.md, esta memoria, `docs/constitution.md`, skills `sdd` y `local-dates`, comandos `/sdd-*` y `/feature`, agentes coordinator/planner/implementer/reviewer, y MCPs de Chrome DevTools y Context7 declarados en `opencode.json`.
+
+## Decisiones (y por qué)
+
+- Sin backend ni dependencias: cualquiera debe poder abrirlo con doble clic (file://), sin servidor ni módulos ES.
+- Fecha editable en el formulario: permite registrar días pasados y ver la racha crecer.
+- Lógica en funciones puras que reciben "hoy" (`calculateStreak(sessions, today)`, etc.): testeable con `node --test` sin instalar nada.
+- `app.js` es un script clásico que además exporta con `module.exports` si existe: así el mismo archivo sirve en el navegador y en Node.
+- Fechas siempre locales (`formatLocalDate`/`parseLocalDate` con getters locales y `setDate`): nunca `toISOString()` ni `new Date("AAAA-MM-DD")` (UTC desplaza el día).
+- Primera versión de este repo de reproducción se hizo con React/Vite; se descartó al contrastarla con los apuntes oficiales (Días 1–3), que mandan HTML/CSS/JS puro.
+
+## Aprendizajes y errores a evitar
+
+- La racha se calcula sobre días únicos (varias sesiones el mismo día = 1 día) y las fechas futuras no suman.
+- Si hoy no hay sesión pero ayer sí, la racha sigue viva hasta que termina el día.
+
+## Próximos pasos
+
+- (vacío por ahora)
