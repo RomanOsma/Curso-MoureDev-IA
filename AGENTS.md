@@ -1,59 +1,43 @@
 # AGENTS.md — Diario de Estudio
 
-Web estática para registrar sesiones de estudio y motivarse viendo la racha de días seguidos. Proyecto didáctico: el código debe poder entenderlo alguien que empieza a programar.
+Web estática para registrar sesiones de estudio y ver la racha 🔥. Proyecto didáctico: código que debe entender quien empieza a programar.
 
-## Stack y estructura
+## Antes de tocar código
 
-- HTML, CSS y JavaScript puros: sin frameworks, librerías, npm, bundler ni build.
-- `index.html` (estructura), `styles.css` (estilos), `app.js` (lógica y datos).
-- Debe funcionar abriendo `index.html` con doble clic (`file://`): nada de módulos ES (`type="module"`), `fetch` a archivos locales ni nada que requiera servidor.
-- `tests/` — tests de la lógica pura con `node --test`. `.agents/skills/` (sdd, local-dates), `.opencode/commands/` y `.opencode/agents/` — harness del curso. `specs/NNN-*/` — specs SDD. `docs/constitution.md` — principios.
+- Lee `MEMORY.md` (estado y decisiones), `docs/constitution.md` (6 principios) y la spec activa en `specs/NNN-*/`.
+- Estado SDD: `001-heat-map` está implementada (T1–T3 ✅); falta T4, la validación RF por RF. No la reimplementes.
 
-## Comandos
+## Comandos (verificados en este repo)
 
-- Tests: `node --test`
-- Abrir la app: doble clic en `index.html` (o servir la carpeta, p. ej. `npx serve .`).
+- Todos los tests: `node --test`
+- Un archivo: `node --test tests/app.test.js`
+- Un test: `node --test --test-name-pattern="racha: hoy" tests/app.test.js`
+- Abrir la app: doble clic en `index.html`. No hay `package.json`, lint, typecheck, CI ni build: no inventes comandos npm.
 
-## Convenciones
+## Cableado no obvio
 
-- Textos de la interfaz en español; código (identificadores) en inglés.
-- Código simple, nombres descriptivos y comentarios solo donde aporten.
-- Diseño limpio y responsive; cualquier pantalla nueva debe verse bien en el móvil.
+- `app.js` es un único script clásico al final de `index.html` (sin `type="module"`, para que funcione en `file://`) que además hace `module.exports` si existe `module`: el mismo archivo sirve en navegador y en `node --test`. No lo pases a módulos ES.
+- La lógica (fechas, racha, estadísticas, mapa) son funciones puras que reciben `today` como texto `"AAAA-MM-DD"`, sin DOM ni `localStorage`; la UI está aislada en `initUI()`. Si añades lógica, sigue ese patrón y añade su test.
+- Los `id` de `index.html` y los `getElementById` de `initUI()` deben coincidir (`session-form`, `date-input`, `topic-input`, `minutes-input`, `form-error`, `sessions-list`, `empty-state`, `streak-value`, `best-streak-value`, `week-minutes-value`, `month-days-value`, `heatmap`). Renombrar uno rompe la UI en silencio.
 
-## Datos
+## Trampas
 
-- localStorage, clave `diario-estudio-sesiones`: array de `{ date: "AAAA-MM-DD", topic, minutes }`.
-- Si cambias la forma de los datos, mantén compatibilidad con lo ya guardado o el usuario perderá sus sesiones.
+- **Fechas siempre locales.** Nunca `toISOString()` ni `new Date("AAAA-MM-DD")` (UTC desplaza el día) ni milisegundos para sumar días. Reutiliza `formatLocalDate`/`parseLocalDate`/`addDays` de `app.js` (skill `local-dates`).
+- **Racha:** días únicos con sesión (varias el mismo día = 1), terminan hoy; si hoy no hay pero ayer sí, sigue viva; las futuras no suman.
+- **Datos:** `localStorage`, clave `diario-estudio-sesiones`, array de `{date:"AAAA-MM-DD", topic, minutes}`. `normalizeSessions` descarta lo inválido; cambiar la forma sin compatibilidad borra el historial del usuario. Para empezar de cero: DevTools → Application → Local Storage → borrar esa clave.
+- Interfaz y documentación en español; identificadores de código en inglés.
 
-## Fechas y racha (fácil equivocarse)
+## SDD y harness (rutas exactas del curso)
 
-- Trabaja siempre con la fecha local del usuario. Nunca uses `toISOString()` ni `new Date("AAAA-MM-DD")`: se interpretan en UTC y desplazan el día.
-- Racha = días consecutivos con al menos 1 sesión que terminan hoy. Si hoy no hay sesión pero ayer sí, la racha sigue viva y se cuenta desde ayer.
-- Varias sesiones el mismo día cuentan como un solo día. Las fechas futuras no suman. (Detalle completo: skill `local-dates`.)
+- Una tarea cada vez, tests primero y en rojo, luego código, `node --test` en verde, marcar la tarea y parar (`/sdd-implement`). Spec/plan/tasks y clarificación van con el agente `plan`; implementación y validación con `build` (comandos `/sdd-*` en `.opencode/commands/`).
+- Skills: `.agents/skills/sdd` (flujo y plantillas) y `.agents/skills/local-dates` (fechas); cárgalas cuando la tarea encaje con su `description`.
+- Agentes en `.opencode/agents/` (plural): `coordinator` (primary) delega en los subagentes `planner`, `implementer` y `reviewer`; pásales el contexto completo en cada llamada, no ven esta conversación.
+- MCPs en `opencode.json`: Chrome DevTools está activo. Context7 está `enabled: false` con marcador: no pongas una clave real en este archivo versionado.
+- `docs/apuntes-oficiales/*.pdf` está en `.gitignore` (solo existe en esta máquina); no lo des por presente en un clon.
 
-## Memoria
+## Límites y verificación
 
-- Al empezar, lee `MEMORY.md` para conocer el estado del proyecto y las decisiones tomadas.
-- Al terminar una tarea, actualízalo: estado actual, decisiones importantes (con su porqué) y errores a evitar.
-- Mantenlo breve (máximo ~50 líneas): resume o elimina lo que ya no aporte.
-- Si algo se convierte en una regla permanente, propón moverlo a `AGENTS.md` en lugar de dejarlo en la memoria.
-- No guardes nunca datos sensibles (claves, tokens, datos personales).
-
-## Forma de trabajar
-
-- Haz solo lo que se pide: no añadas funcionalidades por tu cuenta.
-- Cambios pequeños y enfocados; no reescribas lo que ya funciona.
-- Lee `docs/constitution.md` y la spec activa (`specs/NNN-*/`) antes de tocar código.
-- Al terminar, resume qué has cambiado y cualquier decisión que deba revisar.
-
-## Límites
-
-- ✅ Siempre: respetar las reglas de fechas y racha, mantener los textos en español, actualizar `MEMORY.md` al terminar cada tarea.
-- ⚠️ Pregunta antes: crear archivos nuevos, cambiar el formato de los datos guardados.
-- 🚫 Nunca: añadir dependencias, frameworks o un paso de build.
-
-## Verificación
-
-- Tests automáticos de lógica: `node --test` (deben estar en verde).
-- Interfaz: verifica con el MCP de Chrome DevTools si está activado (abrir `index.html`, probar la funcionalidad, revisar la consola y la vista móvil de 375 px); si no, ábrelo manualmente en el navegador.
-- Para empezar de cero: DevTools → Application → Local Storage → borrar la clave `diario-estudio-sesiones`.
+- ✅ Siempre: reglas de fechas/racha, textos en español, móvil 375 px sin romper (el mapa hace scroll horizontal), actualizar `MEMORY.md` al terminar (máx. ~50 líneas, sin datos sensibles).
+- ⚠️ Pregunta antes: crear archivos nuevos o cambiar el formato de los datos guardados.
+- 🚫 Nunca: dependencias, frameworks, build ni secretos en archivos versionados.
+- Verificación: `node --test` en verde + probar la interfaz (MCP Chrome DevTools si está activo, o abrir `index.html`): flujo principal, consola sin errores y vista móvil.
