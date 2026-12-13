@@ -1,73 +1,156 @@
+/*
+ * Diario de Estudio — diseño "cuaderno de registro".
+ * Tinta azul de bolígrafo sobre papel frío; el único gesto llamativo es la
+ * racha subrayada con rotulador. Sin fuentes web ni dependencias: funciona
+ * abriendo index.html con doble clic (file://).
+ */
 :root {
+  --ink: #182338;
+  --paper: #f8f9fb;
+  --desk: #d8deea;
+  --biro: #2456c9;
+  --biro-dark: #173a8f;
+  --highlighter: #ffcf3f;
+  --line: #d7deeb;
+  --muted: #55667f;
+  --error-bg: #fdecec;
+  --error-ink: #9c1c1c;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #1c2333;
-  background: #eef1f7;
+  color: var(--ink);
+  background: var(--desk);
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-.layout { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px; }
-.hero { text-align: center; margin-bottom: 24px; }
-.hero h1 { margin: 4px 0; font-size: 2rem; }
-.subtitle { color: #55607a; margin: 0 0 16px; }
-.streak-box {
-  display: inline-flex; align-items: baseline; gap: 8px;
-  background: #fff; border-radius: 999px; padding: 12px 26px;
-  box-shadow: 0 1px 6px rgb(20 30 60 / 12%);
+.layout {
+  max-width: 800px;
+  margin: 24px auto;
+  background: var(--paper);
+  /* Línea de margen roja del cuaderno, solo en pantallas anchas */
+  background-image: linear-gradient(to right, transparent 44px, #e5a3a3 44px, #e5a3a3 45px, transparent 45px);
+  padding: 36px 40px 32px 64px;
+  box-shadow: 0 2px 14px rgb(24 35 56 / 18%);
 }
-.streak-fire { font-size: 1.6rem; }
-.streak-number { font-size: 2.4rem; font-weight: 800; line-height: 1; }
-.streak-label { color: #55607a; font-weight: 600; }
-.hero-stats { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
-.hero-stat {
-  background: #fff; border-radius: 12px; padding: 10px 18px; min-width: 120px;
-  box-shadow: 0 1px 4px rgb(20 30 60 / 8%); display: flex; flex-direction: column;
+.hero { margin-bottom: 28px; }
+.hero h1 {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  line-height: 1.1;
+  margin: 0 0 6px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--ink);
+  display: inline-block;
 }
-.hero-stat strong { font-size: 1.15rem; }
-.hero-stat span { color: #71809d; font-size: .82rem; }
-.card {
-  background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 18px;
-  box-shadow: 0 1px 6px rgb(20 30 60 / 10%);
+.subtitle { color: var(--muted); margin: 10px 0 18px; max-width: 34rem; line-height: 1.5; }
+.streak-box { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.streak-fire { font-size: 1.5rem; }
+.streak-number {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: clamp(3rem, 10vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  /* Subrayado de rotulador: el único acento cromático decorativo de la página */
+  background-image: linear-gradient(to bottom, transparent 68%, var(--highlighter) 68%, var(--highlighter) 94%, transparent 94%);
+  padding: 0 6px;
 }
-.card h2 { margin-top: 0; }
-form { display: flex; flex-direction: column; gap: 6px; }
-form label { font-weight: 600; color: #3d4a66; margin-top: 8px; }
+.streak-label { font-size: 1.05rem; font-weight: 600; color: var(--biro-dark); }
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 20px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.hero-stat { padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 2px; }
+.hero-stat + .hero-stat { border-left: 1px solid var(--line); }
+.hero-stat strong {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+}
+.hero-stat span { color: var(--muted); font-size: .88rem; }
+.card { border-top: 2px solid var(--ink); padding: 22px 2px 26px; }
+.card h2 {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.3rem;
+  margin: 0 0 14px;
+}
+form { display: flex; flex-direction: column; gap: 6px; max-width: 30rem; }
+form label { font-weight: 600; color: var(--ink); margin-top: 10px; font-size: .95rem; }
 input {
-  font: inherit; padding: 10px; border: 1px solid #c9d2e4; border-radius: 8px;
-  background: #fbfcfe; width: 100%;
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid #aebbd2;
+  border-radius: 4px;
+  background: #fff;
+  width: 100%;
+  color: var(--ink);
 }
-input:focus { outline: 2px solid #4f7cff; outline-offset: 1px; }
+input:focus { outline: 3px solid var(--biro); outline-offset: 1px; border-color: var(--biro); }
 button.primary {
-  font: inherit; font-weight: 700; cursor: pointer; margin-top: 14px;
-  background: #2f6bff; color: #fff; border: 0; border-radius: 8px; padding: 11px 16px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 16px;
+  align-self: flex-start;
+  background: var(--biro);
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+  padding: 11px 20px;
+  transition: background-color .15s ease;
 }
-button.primary:hover { background: #2456d6; }
-.error { background: #fdecec; color: #9c1c1c; padding: 10px; border-radius: 8px; margin: 12px 0 0; }
-.muted { color: #71809d; }
-.center { text-align: center; }
+button.primary:hover { background: var(--biro-dark); }
+button.primary:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--highlighter);
+  outline-offset: 2px;
+}
+.error { background: var(--error-bg); color: var(--error-ink); padding: 10px 12px; border-radius: 4px; margin: 12px 0 0; }
+.muted { color: var(--muted); }
+.center { text-align: left; }
+footer.center { border-top: 1px solid var(--line); padding-top: 14px; font-size: .88rem; }
 .sessions { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
 .session {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
-  padding: 12px 0; border-bottom: 1px solid #e6ebf5; flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 11.5rem 1fr auto;
+  align-items: baseline;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
 }
 .session:last-child { border-bottom: 0; }
-.session-date { color: #71809d; font-size: .9rem; text-transform: capitalize; }
-.session-topic { font-weight: 600; flex: 1; }
+.session-date { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.session-topic { font-weight: 600; overflow-wrap: anywhere; }
 .session-minutes {
-  background: #e8efff; color: #2456c9; border-radius: 999px;
-  padding: 2px 10px; font-size: .82rem; font-weight: 700;
+  color: var(--biro-dark);
+  border: 1.5px solid var(--biro);
+  border-radius: 4px;
+  padding: 2px 9px;
+  font-size: .82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-/* Mapa de calor (GitHub style) */
+/* Mapa de calor */
 .heatmap { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 6px; }
 .heat-week { display: flex; flex-direction: column; gap: 3px; }
 .heat-day { width: 13px; height: 13px; border-radius: 3px; display: inline-block; flex: none; }
-.heat-day.level-0 { background: #e6ebf5; }
-.heat-day.level-1 { background: #b7d3ff; }
-.heat-day.level-2 { background: #6ea8ff; }
-.heat-day.level-3 { background: #2f6bff; }
-.heat-day.level-4 { background: #1447c4; }
-.heat-day.future { opacity: .35; }
-.heatmap-legend { display: flex; align-items: center; gap: 4px; justify-content: flex-end; font-size: .78rem; color: #71809d; margin-top: 6px; }
-@media (max-width: 520px) {
-  .streak-number { font-size: 2rem; }
-  .session { flex-direction: column; gap: 2px; }
+.heat-day.level-0 { background: #e3e8f2; }
+.heat-day.level-1 { background: #b9ccf2; }
+.heat-day.level-2 { background: #7fa0e8; }
+.heat-day.level-3 { background: #2b56c6; }
+.heat-day.level-4 { background: #173a8f; }
+.heat-day.future { opacity: .45; }
+.heatmap-legend { display: flex; align-items: center; gap: 4px; justify-content: flex-start; font-size: .78rem; color: var(--muted); margin-top: 6px; }
+@media (max-width: 640px) {
+  .layout { margin: 0; padding: 24px 18px 32px; background-image: none; box-shadow: none; }
+}
+@media (max-width: 560px) {
+  .session { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .session-date { grid-column: 1 / -1; }
+  .streak-number { font-size: 3.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }

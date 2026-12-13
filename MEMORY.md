@@ -19,6 +19,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Primera versión de este repo de reproducción se hizo con React/Vite; se descartó al contrastarla con los apuntes oficiales (Días 1–3), que mandan HTML/CSS/JS puro.
 - Sección `## Memoria` en `AGENTS.md` (Apuntes Día 1, p. 17): leer este archivo al empezar y actualizarlo al terminar cada tarea, porque la memoria entre sesiones no existe si no se escribe. Si una decisión se vuelve regla permanente, proponer moverla a `AGENTS.md`.
 - Mejor racha calculada siempre desde las sesiones (`calculateBestStreak`): días únicos ≤ hoy (futuras fuera), sin campo persistido nuevo, porque la fuente de verdad sigue siendo el array de sesiones y así no hay nada que migrar.
+- Diseño con la skill `frontend-design`: concepto «cuaderno de registro» (hoja fría con margen, tinta azul de bolígrafo, serif del sistema para titulares y números, subrayado de rotulador solo en la racha como único gesto llamativo), sin fuentes web ni dependencias para que siga funcionando en `file://`.
 - Días estudiados este mes derivados siempre de las sesiones (`studyDaysThisMonth`): corte por prefijo local `AAAA-MM` sobre los días únicos ≤ hoy, sin campo nuevo, por la misma razón (una sola fuente de verdad).
 
 ## Aprendizajes y errores a evitar
