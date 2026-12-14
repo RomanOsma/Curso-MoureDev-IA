@@ -23,6 +23,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Objetivo semanal (spec 002) con clave propia `diario-estudio-objetivo-semanal` separada de las sesiones: válido solo el entero positivo seguro, progreso derivado con redondeo exacto, porque que el objetivo se corrompa o no persista nunca debe tocar el historial guardado.
 - Verificación estándar tras cada cambio (Apuntes Día 2): `node --test` en verde y, para la interfaz, MCP de Chrome DevTools —abrir `index.html`, probar la funcionalidad, revisar la consola y comprobar la vista móvil a 375 px.
 - Días estudiados este mes derivados siempre de las sesiones (`studyDaysThisMonth`): corte por prefijo local `AAAA-MM` sobre los días únicos ≤ hoy, sin campo nuevo, por la misma razón (una sola fuente de verdad).
+- Correcciones QA de la spec 001 aplicadas alineando la spec con el comportamiento validado (ventana de 12 semanas completas, futuras a nivel 0 con tooltip 0, decimales por intervalos, NFR móvil medible) y pulidos de accesibilidad de las revisiones (skip link, resumen accesible del mapa, foco al primer campo inválido, etiqueta singular de la racha, limpieza del progreso oculto).
 - Constitución aprobada tal cual (propuesta desde AGENTS.md/MEMORY.md/código, sin cambios en el archivo): los 6 principios de `docs/constitution.md` rigen spec, plan y tareas.
 
 ## Aprendizajes y errores a evitar

@@ -15,12 +15,25 @@
   --muted: #55667f;
   --error-bg: #fdecec;
   --error-ink: #9c1c1c;
+  color-scheme: light;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--ink);
   background: var(--desk);
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -56px;
+  z-index: 10;
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 4px;
+  transition: top .15s ease;
+}
+.skip-link:focus { top: 12px; }
 .layout {
   max-width: 800px;
   margin: 24px auto;
@@ -35,6 +48,7 @@ body { margin: 0; }
   font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
   font-size: clamp(1.9rem, 5vw, 2.6rem);
   line-height: 1.1;
+  text-wrap: balance;
   margin: 0 0 6px;
   padding-bottom: 8px;
   border-bottom: 3px solid var(--ink);
@@ -74,11 +88,13 @@ body { margin: 0; }
   font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
   font-size: 1.3rem;
   margin: 0 0 14px;
+  text-wrap: balance;
 }
 form { display: flex; flex-direction: column; gap: 6px; max-width: 30rem; }
 form label { font-weight: 600; color: var(--ink); margin-top: 10px; font-size: .95rem; }
 input {
   font: inherit;
+  touch-action: manipulation;
   padding: 10px 12px;
   border: 1px solid #aebbd2;
   border-radius: 4px;
@@ -90,6 +106,7 @@ input:focus { outline: 3px solid var(--biro); outline-offset: 1px; border-color:
 input:focus-visible { outline: 3px solid var(--biro); outline-offset: 2px; }
 button.primary {
   font: inherit;
+  touch-action: manipulation;
   font-weight: 700;
   cursor: pointer;
   margin-top: 16px;
@@ -134,7 +151,7 @@ footer.center { border-top: 1px solid var(--line); padding-top: 14px; font-size:
 }
 .session:last-child { border-bottom: 0; }
 .session-date { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
-.session-topic { font-weight: 600; overflow-wrap: anywhere; }
+.session-topic { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
 .session-minutes {
   color: var(--biro-dark);
   border: 1.5px solid var(--biro);

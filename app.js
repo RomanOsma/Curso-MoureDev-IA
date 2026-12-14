@@ -161,6 +161,7 @@
 
   // Mejor racha: la seguidilla más larga de días consecutivos (hasta hoy).
   function calculateBestStreak(sessions, today) {
+    if (!isValidDateString(today)) return 0;
     var days = uniqueStudyDays(sessions, today);
     var best = 0;
     var run = 0;
@@ -372,6 +373,7 @@
     var list = document.getElementById('sessions-list');
     var emptyState = document.getElementById('empty-state');
     var streakValue = document.getElementById('streak-value');
+    var streakLabel = document.getElementById('streak-label');
     var bestValue = document.getElementById('best-streak-value');
     var weekValue = document.getElementById('week-minutes-value');
     var monthValue = document.getElementById('month-days-value');
@@ -439,7 +441,9 @@
         })
         .map(function (x) { return x.s; });
 
-      if (streakValue) streakValue.textContent = String(calculateStreak(sessions, today));
+      var currentStreak = calculateStreak(sessions, today);
+      if (streakValue) streakValue.textContent = String(currentStreak);
+      if (streakLabel) streakLabel.textContent = currentStreak === 1 ? 'día de racha' : 'días de racha';
       if (bestValue) bestValue.textContent = String(calculateBestStreak(sessions, today));
       if (weekValue) weekValue.textContent = minutesThisWeek(sessions, today) + ' min';
       if (monthValue) monthValue.textContent = String(studyDaysThisMonth(sessions, today));
@@ -474,6 +478,14 @@
 
       if (heatmapEl) {
         var heat = buildHeatmap(sessions, today, 12);
+        var studiedDays = 0;
+        heat.weeks.forEach(function (week) {
+          week.days.forEach(function (cell) { if (cell.level > 0) studiedDays += 1; });
+        });
+        heatmapEl.setAttribute(
+          'aria-label',
+          'Mapa de calor de las últimas 12 semanas: ' + studiedDays + (studiedDays === 1 ? ' día estudiado' : ' días estudiados')
+        );
         heatmapEl.innerHTML = '';
         heat.weeks.forEach(function (week) {
           var col = document.createElement('div');
@@ -494,6 +506,7 @@
       if (goalHint) goalHint.hidden = progress !== null;
       if (goalProgress) goalProgress.hidden = progress === null;
       if (progress === null) {
+        if (goalProgressText) goalProgressText.textContent = '';
         if (goalCompleted) goalCompleted.hidden = true;
       } else {
         if (goalProgressText) {
@@ -527,6 +540,10 @@
       if (!checked.ok) {
         errorBox.textContent = checked.errors.join(' ');
         errorBox.hidden = false;
+        var firstInvalid = !isValidDateString(dateInput.value.trim())
+          ? dateInput
+          : (!topicInput.value.trim() ? topicInput : minutesInput);
+        if (firstInvalid) firstInvalid.focus();
         return;
       }
       errorBox.hidden = true;

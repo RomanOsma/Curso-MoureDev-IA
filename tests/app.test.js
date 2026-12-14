@@ -111,6 +111,7 @@ test('mejor racha: la seguidilla más larga (ignorando futuras)', () => {
 test('mejor racha: sin sesiones = 0 y varias el mismo día cuentan 1', () => {
   assert.equal(Diary.calculateBestStreak([], TODAY), 0);
   assert.equal(Diary.calculateBestStreak([s(TODAY, 10), s(TODAY, 20), s(TODAY, 15)], TODAY), 1);
+  assert.equal(Diary.calculateBestStreak([s(TODAY)], 'no-es-fecha'), 0);
 });
 
 test('minutosThisWeek: suma lunes..hoy, ignora antes/futuro', () => {
@@ -146,6 +147,11 @@ test('heatLevel: fronteras 0 / 30 / 60 / 90', () => {
   assert.equal(Diary.heatLevel(90), 3);
   assert.equal(Diary.heatLevel(91), 4);
   assert.equal(Diary.heatLevel(240), 4);
+  assert.equal(Diary.heatLevel(-5), 0);
+  assert.equal(Diary.heatLevel(0.5), 1);
+  assert.equal(Diary.heatLevel(30.5), 2);
+  assert.equal(Diary.heatLevel(60.5), 3);
+  assert.equal(Diary.heatLevel(90.5), 4);
 });
 
 test('buildHeatmap: 12 semanas x 7 días, suma el mismo día (RF-3)', () => {
