@@ -5,7 +5,7 @@ Web estática para registrar sesiones de estudio y ver la racha 🔥. Proyecto d
 ## Antes de tocar código
 
 - Lee `docs/constitution.md` (6 principios) y la spec activa en `specs/NNN-*/` (y `MEMORY.md`, ver sección Memoria).
-- Estado SDD: `001-heat-map` está implementada (T1–T3 ✅); falta T4, la validación RF por RF. No la reimplementes.
+- Estado SDD: `001-heat-map` (T1–T4 ✅) y `002-objetivo-semanal` están implementadas y validadas. No las reimplementes.
 
 ## Comandos (verificados en este repo)
 

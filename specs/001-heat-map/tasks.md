@@ -6,5 +6,5 @@
   - Hecho cuando: al registrar una sesión aparece su celda iluminada y el `title` muestra «AAAA-MM-DD — N min».
 - [x] **T3. Estilos del mapa (columnas semana, niveles 0–4, futuras atenuadas) y revisión móvil.** RF-1, RF-4
   - Hecho cuando: en 375 px el mapa no rompe el diseño (scroll horizontal del contenedor) y la leyenda Menos/Más es visible.
-- [ ] **T4. Validación RF por RF.** RF-1…RF-6
+- [x] **T4. Validación RF por RF.** RF-1…RF-6
   - Hecho cuando: `/sdd-validate 001-heat-map` (o @reviewer) confirma cada RF con su test o verificación en Chrome DevTools.
