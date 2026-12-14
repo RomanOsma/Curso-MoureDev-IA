@@ -40,7 +40,7 @@ Web estática para registrar sesiones de estudio y ver la racha 🔥. Proyecto d
 - Una tarea cada vez, tests primero y en rojo, luego código, `node --test` en verde, marcar la tarea y parar (`/sdd-implement`). Spec/plan/tasks y clarificación van con el agente `plan`; implementación y validación con `build` (comandos `/sdd-*` en `.opencode/commands/`).
 - Skills: `.agents/skills/sdd` (flujo y plantillas) y `.agents/skills/local-dates` (fechas); cárgalas cuando la tarea encaje con su `description`.
 - Agentes en `.opencode/agents/` (plural): `coordinator` (primary) delega en los subagentes `planner`, `implementer` y `reviewer`; pásales el contexto completo en cada llamada, no ven esta conversación.
-- MCPs en `opencode.json`: Chrome DevTools está activo. Context7 está `enabled: false` con marcador: no pongas una clave real en este archivo versionado.
+- MCPs en `opencode.json` (`mcp.servers`, formato V2): Chrome DevTools local activo y remotos `context7`, `github`, `figma` y `supabase`; si un remoto pide autenticación, se firma con `/mcps`. Sin claves API en el archivo: usa variables de entorno (`{env:...}`) si alguna vez hacen falta.
 - `docs/apuntes-oficiales/*.pdf` está en `.gitignore` (solo existe en esta máquina); no lo des por presente en un clon.
 
 ## Límites y verificación
