@@ -11,6 +11,13 @@
 
   var STORAGE_KEY = 'diario-estudio-sesiones';
 
+  // Objetivo semanal (spec 002): clave propia, separada de la de sesiones,
+  // para que un objetivo corrupto o no persistible nunca toque el historial.
+  var WEEKLY_GOAL_STORAGE_KEY = 'diario-estudio-objetivo-semanal';
+  var WEEKLY_GOAL_ERROR_MESSAGE =
+    'Introduce un objetivo válido: un número entero de minutos mayor que 0, o deja el campo vacío o escribe 0 para quitarlo';
+  var MAX_SAFE_WEEKLY_GOAL_MINUTES = 9007199254740991;
+
   /* ---------- Fechas locales (nunca UTC) ---------- */
 
   function pad2(n) {
@@ -98,6 +105,32 @@
     return result;
   }
 
+  /* ---------- Objetivo semanal (spec 002) ---------- */
+
+  // Única definición de objetivo válido: entero positivo seguro (y finito).
+  function isValidWeeklyGoal(value) {
+    return (
+      typeof value === 'number' &&
+      Number.isFinite(value) &&
+      Number.isSafeInteger(value) &&
+      value > 0
+    );
+  }
+
+  // Juzga el texto del campo: fijar, quitar o error (sin tocar la vista).
+  // La forma se decide con regex ANTES de Number(): Number aceptaría
+  // '300.0', '1e2', '+300' o '0x10', y parseInt aceptaría prefijos ('300abc').
+  function parseWeeklyGoalInput(text) {
+    if (typeof text !== 'string') return { status: 'error' };
+    var t = text.trim();
+    if (t === '' || t === '-0') return { status: 'clear' };
+    if (!/^[0-9]+$/.test(t)) return { status: 'error' };
+    var n = Number(t);
+    if (n === 0) return { status: 'clear' }; // '0', '000': solo ceros
+    if (isValidWeeklyGoal(n)) return { status: 'set', goalMinutes: n };
+    return { status: 'error' }; // por encima del entero seguro o no finito
+  }
+
   /* ---------- Racha y estadísticas (funciones puras) ---------- */
 
   function uniqueStudyDays(sessions, today) {
@@ -152,6 +185,28 @@
     var monday = startOfWeekMonday(today);
     if (!monday) return 0;
     return minutesInRange(sessions, monday, today);
+  }
+
+  // Progreso hacia el objetivo semanal (spec 002): null sin objetivo válido
+  // (o con today inválido, guarda defensiva). El porcentaje entero se calcula
+  // con aritmética exacta sobre el resto, nunca redondeando el cociente
+  // flotante: en las mitades exactas (57,5 %, 99,5 %) ese cociente puede caer mal.
+  function calculateWeeklyGoalProgress(sessions, goalMinutes, today) {
+    if (!isValidWeeklyGoal(goalMinutes) || !isValidDateString(today)) return null;
+    var accumulatedMinutes = minutesThisWeek(sessions, today);
+    var numerator = accumulatedMinutes * 100;
+    var percent = Math.floor(numerator / goalMinutes);
+    var remainder = numerator % goalMinutes;
+    if (remainder * 2 >= goalMinutes) percent += 1; // mitades hacia arriba
+    percent = Math.min(Math.max(percent, 0), 100); // tope DESPUÉS de redondear
+    return {
+      goalMinutes: goalMinutes,
+      accumulatedMinutes: accumulatedMinutes,
+      remainingMinutes: Math.max(goalMinutes - accumulatedMinutes, 0),
+      percent: percent,
+      barRatio: Math.min(Math.max(accumulatedMinutes / goalMinutes, 0), 1),
+      completed: accumulatedMinutes >= goalMinutes,
+    };
   }
 
   function studyDaysThisMonth(sessions, today) {
@@ -237,8 +292,46 @@
     }
   }
 
+  // Objetivo guardado -> entero válido o null. Manda el valor ya interpretado
+  // (JSON.parse): '300.0'/'1e2' crudos son el entero 300/100 y valen; cualquier
+  // otro valor (0, negativos, decimales, texto, objetos, Infinity…) es sin
+  // objetivo, sin lanzar ni avisar (RF-14/RF-15).
+  function loadWeeklyGoal(storage) {
+    var store = storage || defaultStorage();
+    if (!store) return null;
+    try {
+      var raw = store.getItem(WEEKLY_GOAL_STORAGE_KEY);
+      if (raw === null || raw === undefined || raw === '') return null;
+      var parsed = JSON.parse(raw);
+      return isValidWeeklyGoal(parsed) ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // true si persistió. null borra la clave; un inválido no nulo no escribe
+  // nada. Sin almacenamiento o con cualquier fallo -> false, nunca lanza (RF-16).
+  function saveWeeklyGoal(goalMinutes, storage) {
+    var store = storage || defaultStorage();
+    if (!store) return false;
+    if (goalMinutes !== null && !isValidWeeklyGoal(goalMinutes)) return false;
+    try {
+      if (goalMinutes === null) {
+        store.removeItem(WEEKLY_GOAL_STORAGE_KEY);
+      } else {
+        store.setItem(WEEKLY_GOAL_STORAGE_KEY, JSON.stringify(goalMinutes));
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   var api = {
     STORAGE_KEY: STORAGE_KEY,
+    WEEKLY_GOAL_STORAGE_KEY: WEEKLY_GOAL_STORAGE_KEY,
+    WEEKLY_GOAL_ERROR_MESSAGE: WEEKLY_GOAL_ERROR_MESSAGE,
+    MAX_SAFE_WEEKLY_GOAL_MINUTES: MAX_SAFE_WEEKLY_GOAL_MINUTES,
     formatLocalDate: formatLocalDate,
     todayLocalString: todayLocalString,
     parseLocalDate: parseLocalDate,
@@ -247,15 +340,20 @@
     startOfWeekMonday: startOfWeekMonday,
     validateSessionInput: validateSessionInput,
     normalizeSessions: normalizeSessions,
+    parseWeeklyGoalInput: parseWeeklyGoalInput,
+    isValidWeeklyGoal: isValidWeeklyGoal,
     calculateStreak: calculateStreak,
     calculateBestStreak: calculateBestStreak,
     minutesInRange: minutesInRange,
     minutesThisWeek: minutesThisWeek,
+    calculateWeeklyGoalProgress: calculateWeeklyGoalProgress,
     studyDaysThisMonth: studyDaysThisMonth,
     heatLevel: heatLevel,
     buildHeatmap: buildHeatmap,
     loadSessions: loadSessions,
     saveSessions: saveSessions,
+    loadWeeklyGoal: loadWeeklyGoal,
+    saveWeeklyGoal: saveWeeklyGoal,
   };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -278,9 +376,58 @@
     var weekValue = document.getElementById('week-minutes-value');
     var monthValue = document.getElementById('month-days-value');
     var heatmapEl = document.getElementById('heatmap');
+    var goalInput = document.getElementById('weekly-goal-input');
+    var saveGoalButton = document.getElementById('save-weekly-goal');
+    var goalError = document.getElementById('weekly-goal-error');
+    var goalHint = document.getElementById('weekly-goal-hint');
+    var goalProgress = document.getElementById('weekly-goal-progress');
+    var goalProgressText = document.getElementById('weekly-goal-progress-text');
+    var goalBar = document.getElementById('weekly-goal-bar');
+    var goalBarFill = document.getElementById('weekly-goal-bar-fill');
+    var goalCompleted = document.getElementById('weekly-goal-completed');
     if (!form || !list) return;
 
     var sessions = loadSessions();
+    var weeklyGoal = loadWeeklyGoal(); // una sola vez al iniciar (RF-2)
+    if (goalInput) goalInput.value = weeklyGoal ? String(weeklyGoal) : '';
+
+    // aria-describedby: la invitación mientras es visible y el error si existe.
+    function syncGoalDescription() {
+      if (!goalInput) return;
+      var ids = [];
+      if (goalHint && !goalHint.hidden) ids.push('weekly-goal-hint');
+      if (goalError && !goalError.hidden) ids.push('weekly-goal-error');
+      if (ids.length > 0) goalInput.setAttribute('aria-describedby', ids.join(' '));
+      else goalInput.removeAttribute('aria-describedby');
+    }
+
+    // Única acción de guardado: botón «Guardar objetivo» e Intro en el campo.
+    // Nunca al escribir ni al salir del campo, y ninguna rama mueve el foco.
+    function attemptSaveGoal() {
+      if (!goalInput) return;
+      var resultado = parseWeeklyGoalInput(goalInput.value);
+      if (resultado.status === 'error') {
+        // Error: se conserva el texto y el objetivo previo; no se recalcula.
+        if (goalError) {
+          goalError.textContent = WEEKLY_GOAL_ERROR_MESSAGE;
+          goalError.hidden = false;
+        }
+        goalInput.setAttribute('aria-invalid', 'true');
+        syncGoalDescription();
+        return;
+      }
+      if (goalError) {
+        goalError.hidden = true;
+        goalError.textContent = '';
+      }
+      goalInput.removeAttribute('aria-invalid');
+      var nuevoObjetivo = resultado.status === 'set' ? resultado.goalMinutes : null;
+      saveWeeklyGoal(nuevoObjetivo); // si no persistió, la vista aplica igual (RF-16)
+      weeklyGoal = nuevoObjetivo;
+      goalInput.value = nuevoObjetivo ? String(nuevoObjetivo) : '';
+      syncGoalDescription();
+      render();
+    }
 
     function render() {
       var today = todayLocalString(new Date());
@@ -340,6 +487,32 @@
           heatmapEl.appendChild(col);
         });
       }
+
+      // Progreso del objetivo semanal. render() no toca el campo del objetivo
+      // ni el elemento de error (la permanencia del error es RF-5).
+      var progress = calculateWeeklyGoalProgress(sessions, weeklyGoal, today);
+      if (goalHint) goalHint.hidden = progress !== null;
+      if (goalProgress) goalProgress.hidden = progress === null;
+      if (progress === null) {
+        if (goalCompleted) goalCompleted.hidden = true;
+      } else {
+        if (goalProgressText) {
+          goalProgressText.textContent =
+            'Esta semana: ' + progress.accumulatedMinutes + ' de ' + progress.goalMinutes +
+            ' min · faltan ' + progress.remainingMinutes + ' min · ' + progress.percent + ' %';
+        }
+        if (goalBarFill) goalBarFill.style.width = progress.barRatio * 100 + '%';
+        if (goalBar) {
+          goalBar.setAttribute('aria-valuenow', String(progress.barRatio * 100));
+          goalBar.setAttribute(
+            'aria-valuetext',
+            progress.accumulatedMinutes + ' de ' + progress.goalMinutes +
+              ' min, ' + progress.percent + ' %'
+          );
+        }
+        if (goalCompleted) goalCompleted.hidden = !progress.completed;
+      }
+      syncGoalDescription();
     }
 
     dateInput.value = todayLocalString(new Date());
@@ -366,6 +539,17 @@
       topicInput.focus();
       render();
     });
+
+    // Guardar el objetivo: solo clic en el botón e Intro dentro del campo.
+    if (saveGoalButton) saveGoalButton.addEventListener('click', attemptSaveGoal);
+    if (goalInput) {
+      goalInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          event.preventDefault(); // sin recarga ni envío de formulario
+          attemptSaveGoal();
+        }
+      });
+    }
 
     render();
   }

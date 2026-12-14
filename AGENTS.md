@@ -18,7 +18,7 @@ Web estática para registrar sesiones de estudio y ver la racha 🔥. Proyecto d
 
 - `app.js` es un único script clásico al final de `index.html` (sin `type="module"`, para que funcione en `file://`) que además hace `module.exports` si existe `module`: el mismo archivo sirve en navegador y en `node --test`. No lo pases a módulos ES.
 - La lógica (fechas, racha, estadísticas, mapa) son funciones puras que reciben `today` como texto `"AAAA-MM-DD"`, sin DOM ni `localStorage`; la UI está aislada en `initUI()`. Si añades lógica, sigue ese patrón y añade su test.
-- Los `id` de `index.html` y los `getElementById` de `initUI()` deben coincidir (`session-form`, `date-input`, `topic-input`, `minutes-input`, `form-error`, `sessions-list`, `empty-state`, `streak-value`, `best-streak-value`, `week-minutes-value`, `month-days-value`, `heatmap`). Renombrar uno rompe la UI en silencio.
+- Los `id` de `index.html` y los `getElementById` de `initUI()` deben coincidir (`session-form`, `date-input`, `topic-input`, `minutes-input`, `form-error`, `sessions-list`, `empty-state`, `streak-value`, `best-streak-value`, `week-minutes-value`, `month-days-value`, `heatmap`, `weekly-goal-input`, `save-weekly-goal`, `weekly-goal-error`, `weekly-goal-hint`, `weekly-goal-progress`, `weekly-goal-progress-text`, `weekly-goal-bar`, `weekly-goal-bar-fill`, `weekly-goal-completed`). Renombrar uno rompe la UI en silencio.
 
 ## Trampas
 

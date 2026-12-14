@@ -87,6 +87,7 @@ input {
   color: var(--ink);
 }
 input:focus { outline: 3px solid var(--biro); outline-offset: 1px; border-color: var(--biro); }
+input:focus-visible { outline: 3px solid var(--biro); outline-offset: 2px; }
 button.primary {
   font: inherit;
   font-weight: 700;
@@ -103,11 +104,23 @@ button.primary {
 button.primary:hover { background: var(--biro-dark); }
 button.primary:focus-visible,
 a:focus-visible {
-  outline: 3px solid var(--highlighter);
+  /* Foco de bolígrafo (antes rotulador): el rotulador queda solo en la racha */
+  outline: 3px solid var(--biro);
   outline-offset: 2px;
 }
 .error { background: var(--error-bg); color: var(--error-ink); padding: 10px 12px; border-radius: 4px; margin: 12px 0 0; }
 .muted { color: var(--muted); }
+/* Objetivo semanal (spec 002) */
+.goal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.goal-controls > * { min-width: 0; }
+.goal-controls label { font-weight: 600; color: var(--ink); }
+#weekly-goal-input { font-size: 16px; flex: 1 1 12rem; min-width: 0; }
+#save-weekly-goal { margin-top: 0; } /* anula el margen de button.primary dentro de la fila */
+.goal-hint { color: var(--muted); margin: 10px 0 0; }
+#weekly-goal-progress-text { overflow-wrap: anywhere; margin: 12px 0 8px; }
+.goal-bar { height: 12px; background: #e3e8f2; border-radius: 999px; overflow: hidden; }
+.goal-bar-fill { height: 100%; width: 0; background: var(--biro); border-radius: 999px; }
+.goal-completed { color: #137333; font-weight: 700; margin: 10px 0 0; }
 .center { text-align: left; }
 footer.center { border-top: 1px solid var(--line); padding-top: 14px; font-size: .88rem; }
 .sessions { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
@@ -145,6 +158,9 @@ footer.center { border-top: 1px solid var(--line); padding-top: 14px; font-size:
 .heatmap-legend { display: flex; align-items: center; gap: 4px; justify-content: flex-start; font-size: .78rem; color: var(--muted); margin-top: 6px; }
 @media (max-width: 640px) {
   .layout { margin: 0; padding: 24px 18px 32px; background-image: none; box-shadow: none; }
+  .goal-controls { flex-direction: column; align-items: stretch; }
+  #weekly-goal-input { flex: none; width: 100%; min-height: 44px; }
+  #save-weekly-goal { width: 100%; min-height: 44px; align-self: stretch; }
 }
 @media (max-width: 560px) {
   .session { grid-template-columns: 1fr auto; gap: 4px 12px; }

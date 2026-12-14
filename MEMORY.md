@@ -4,7 +4,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 ## Estado actual
 
-- v1 funcionando: registrar sesiones (fecha, tema, minutos), racha actual, mejor racha, total de minutos de la semana, días estudiados este mes, mapa de calor (spec 001) y lista de sesiones.
+- v1 funcionando: registrar sesiones (fecha, tema, minutos), racha actual, mejor racha, total de minutos de la semana, días estudiados este mes, objetivo semanal con progreso (spec 002, implementada y validada), mapa de calor (spec 001) y lista de sesiones.
 - Datos en localStorage, clave `diario-estudio-sesiones`.
 - Tests de lógica pura con `node --test` en `tests/`.
 - Harness completo del curso: AGENTS.md, esta memoria, `docs/constitution.md`, skills `sdd` y `local-dates`, comandos `/sdd-*` y `/feature`, agentes coordinator/planner/implementer/reviewer, y MCPs de Chrome DevTools y Context7 declarados en `opencode.json`. Starter pack de terceros vía skills.sh instalado en `.agents/skills/` (con `skills-lock.json`): `frontend-design` (Anthropic), `find-skills` y `web-design-guidelines` (Vercel), `grill-me` (Matt Pocock) y `systematic-debugging` (obra).
@@ -20,6 +20,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Sección `## Memoria` en `AGENTS.md` (Apuntes Día 1, p. 17): leer este archivo al empezar y actualizarlo al terminar cada tarea, porque la memoria entre sesiones no existe si no se escribe. Si una decisión se vuelve regla permanente, proponer moverla a `AGENTS.md`.
 - Mejor racha calculada siempre desde las sesiones (`calculateBestStreak`): días únicos ≤ hoy (futuras fuera), sin campo persistido nuevo, porque la fuente de verdad sigue siendo el array de sesiones y así no hay nada que migrar.
 - Diseño con la skill `frontend-design`: concepto «cuaderno de registro» (hoja fría con margen, tinta azul de bolígrafo, serif del sistema para titulares y números, subrayado de rotulador solo en la racha como único gesto llamativo), sin fuentes web ni dependencias para que siga funcionando en `file://`.
+- Objetivo semanal (spec 002) con clave propia `diario-estudio-objetivo-semanal` separada de las sesiones: válido solo el entero positivo seguro, progreso derivado con redondeo exacto, porque que el objetivo se corrompa o no persista nunca debe tocar el historial guardado.
 - Días estudiados este mes derivados siempre de las sesiones (`studyDaysThisMonth`): corte por prefijo local `AAAA-MM` sobre los días únicos ≤ hoy, sin campo nuevo, por la misma razón (una sola fuente de verdad).
 
 ## Aprendizajes y errores a evitar
