@@ -20,6 +20,10 @@ Web para registrar sesiones de estudio (fecha, tema, minutos) y ver de un vistaz
 - **Objetivo semanal** con progreso (spec 002): «Esta semana: 120 de 300 min · faltan 180 min · 40 %», con mensaje de cumplimiento al alcanzarlo. El objetivo se guarda en su propia clave, separada de las sesiones: que el objetivo se corrompa nunca puede tocar tu historial.
 - Los datos se guardan en el navegador (`localStorage`, clave de sesiones `diario-estudio-sesiones` y clave propia para el objetivo). Nada sale de tu máquina.
 
+![Diario de Estudio con datos de ejemplo](docs/captura-diario.png)
+
+*La aplicación con datos de ejemplo (captura generada en local solo para esta portada; en tu navegador, tus datos son solo tuyos y viven en `localStorage`).*
+
 **Para abrirla:** doble clic en `index.html`. Sin servidor, sin instalación, sin módulos ES: funciona en `file://`.
 
 **Tests (lógica pura, sin instalar nada):**
@@ -59,6 +63,7 @@ Curso-MoureDev-IA/
 ├── docs/
 │   ├── guia-reproduccion-curso.pdf   # GUÍA del curso completo (empieza aquí)
 │   ├── guia-reproduccion-curso.html  # fuente editable de la guía
+│   ├── captura-diario.png            # captura de la app para esta portada
 │   ├── constitution.md               # los 6 principios
 │   └── capa-1..5-*.md                # apuntes propios de cada capa
 │   # (los PDF oficiales Día 1–3 NO están en el repo: solo locales, por derechos de autor)
@@ -69,7 +74,10 @@ Curso-MoureDev-IA/
 ├── .opencode/
 │   ├── commands/         # feature.md, sdd-*.md
 │   └── agents/           # coordinator.md, planner.md, implementer.md, reviewer.md
-└── opencode.json         # modelo gratis por defecto + MCP del proyecto
+├── opencode.json         # modelo gratis por defecto + MCP del proyecto
+├── .gitattributes        # saltos de línea LF siempre (al clonar)
+├── .editorconfig         # UTF-8 sin BOM en cualquier editor
+└── LICENSE               # MIT para el código y los textos propios
 ```
 
 ## Cómo reproducir el curso en local
@@ -87,5 +95,5 @@ Curso-MoureDev-IA/
 
 ## Notas
 
-- El código y los textos de este repositorio son propios del proyecto; las skills de terceros conservan sus licencias (procedencia y commit exacto en `skills-lock.json`).
+- Licencia **MIT** para el código y los textos propios de este repositorio (ver [`LICENSE`](LICENSE)). Las skills de terceros conservan sus licencias (procedencia y commit exacto en `skills-lock.json`).
 - Los apuntes oficiales del curso (Días 1–3, The Big School) **no** se incluyen por derechos de autor; esta portada y la guía enlazada se han escrito sin reproducirlos.

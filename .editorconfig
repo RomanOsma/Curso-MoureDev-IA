@@ -1,0 +1,23 @@
+# Configuracion de editor para cualquier proyecto copiado
+# desde esta plantilla. VS Code y otros editores lo leen solos.
+#
+# Ojo: charset = utf-8 significa SIN BOM. El BOM (p. ej. al
+# guardar con PowerShell 5.1) rompe el frontmatter de los
+# comandos /sdd-* en OpenCode: no aparecen en la lista.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.md]
+# En Markdown, las dos espacios al final de linea son un
+# salto de parrafo: no los recortes.
+trim_trailing_whitespace = false
+
+[*.ps1]
+indent_size = 4

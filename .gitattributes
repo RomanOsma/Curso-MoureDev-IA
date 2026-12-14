@@ -1,0 +1,17 @@
+# Saltos de linea: LF en todos los archivos de texto, en
+# cualquier sistema operativo. Evita scripts rotos al
+# clonar en Windows y los avisos de git (LF -> CRLF).
+* text=auto eol=lf
+
+# Binarios: git no toca sus saltos de linea.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff2 binary
+*.woff binary
+*.ttf binary
+*.eot binary
