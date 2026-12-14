@@ -21,6 +21,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Mejor racha calculada siempre desde las sesiones (`calculateBestStreak`): días únicos ≤ hoy (futuras fuera), sin campo persistido nuevo, porque la fuente de verdad sigue siendo el array de sesiones y así no hay nada que migrar.
 - Diseño con la skill `frontend-design`: concepto «cuaderno de registro» (hoja fría con margen, tinta azul de bolígrafo, serif del sistema para titulares y números, subrayado de rotulador solo en la racha como único gesto llamativo), sin fuentes web ni dependencias para que siga funcionando en `file://`.
 - Objetivo semanal (spec 002) con clave propia `diario-estudio-objetivo-semanal` separada de las sesiones: válido solo el entero positivo seguro, progreso derivado con redondeo exacto, porque que el objetivo se corrompa o no persista nunca debe tocar el historial guardado.
+- Verificación estándar tras cada cambio (Apuntes Día 2): `node --test` en verde y, para la interfaz, MCP de Chrome DevTools —abrir `index.html`, probar la funcionalidad, revisar la consola y comprobar la vista móvil a 375 px.
 - Días estudiados este mes derivados siempre de las sesiones (`studyDaysThisMonth`): corte por prefijo local `AAAA-MM` sobre los días únicos ≤ hoy, sin campo nuevo, por la misma razón (una sola fuente de verdad).
 
 ## Aprendizajes y errores a evitar

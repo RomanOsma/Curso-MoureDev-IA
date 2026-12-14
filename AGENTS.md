@@ -48,4 +48,5 @@ Web estática para registrar sesiones de estudio y ver la racha 🔥. Proyecto d
 - ✅ Siempre: reglas de fechas/racha, textos en español, móvil 375 px sin romper (el mapa hace scroll horizontal), actualizar `MEMORY.md` al terminar cada tarea.
 - ⚠️ Pregunta antes: crear archivos nuevos o cambiar el formato de los datos guardados.
 - 🚫 Nunca: dependencias, frameworks, build ni secretos en archivos versionados.
-- Verificación: `node --test` en verde + probar la interfaz (MCP Chrome DevTools si está activo, o abrir `index.html`): flujo principal, consola sin errores y vista móvil.
+- Tests automáticos de lógica: `node --test` en verde antes de dar un cambio por terminado.
+- Interfaz: después de cada cambio, verifica con el MCP de Chrome DevTools: abre `index.html`, prueba la funcionalidad, revisa la consola y comprueba la vista móvil (375 px).
