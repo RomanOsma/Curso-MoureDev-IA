@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reproduce el curso El nuevo programador en local</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; color: #1a2332; line-height: 1.55; font-size: 11pt; margin: 0; }
+.cover { text-align: center; padding-top: 70mm; page-break-after: always; }
+.cover h1 { font-size: 26pt; line-height: 1.25; margin: 0 0 8mm 0; }
+.cover .sub { font-size: 14pt; color: #3d5a80; }
+.cover .meta { margin-top: 18mm; color: #5a6b80; font-size: 10.5pt; }
+h1.chap { font-size: 19pt; color: #14406b; border-bottom: 3px solid #14406b; padding-bottom: 4px; page-break-before: always; }
+h2 { font-size: 14pt; color: #14406b; margin-top: 7mm; }
+h3 { font-size: 12pt; color: #24507e; }
+p, li { font-size: 11pt; }
+pre { background: #f2f5f9; border: 1px solid #d5dee9; border-radius: 4px; padding: 8px 10px; font-family: Consolas, "Courier New", monospace; font-size: 9pt; white-space: pre-wrap; word-wrap: break-word; }
+code.inline { background: #eef2f7; padding: 1px 4px; border-radius: 3px; font-family: Consolas, monospace; font-size: 10pt; }
+table { border-collapse: collapse; width: 100%; margin: 4mm 0; }
+th, td { border: 1px solid #c3cfdd; padding: 5px 8px; font-size: 10pt; text-align: left; vertical-align: top; }
+th { background: #14406b; color: #fff; }
+.note { background: #fff8e6; border-left: 4px solid #d9a400; padding: 8px 12px; margin: 4mm 0; }
+.okbox { background: #eef7ee; border-left: 4px solid #3d8b3d; padding: 8px 12px; margin: 4mm 0; }
+.annex { page-break-before: always; }
+.annex h1 { font-size: 17pt; color: #14406b; }
+.annex pre { font-size: 8pt; line-height: 1.35; }
+.toc li { margin: 2mm 0; }
+.small { font-size: 9.5pt; color: #5a6b80; }
+</style>
+</head>
+<body>
+<div class="cover"><h1>Reproduce el curso<br>«El nuevo programador» en local</h1><div class="sub">Guía paso a paso para crear el Diario de Estudio con IA,<br>desde cero y sin saber programar</div><div class="meta">HTML · CSS · JavaScript puros · OpenCode (gratis) · SDD · Multiagentes<br><br>Basada en el proyecto terminado «Diario de Estudio»</div></div>
+
+<h1 class="chap">Índice</h1>
+<ol class="toc">
+<li>Capítulo 0 · Antes de empezar: qué necesitas e instalación</li>
+<li>Capítulo 1 · Fundamentos: cómo piensa un modelo y cómo darle contexto</li>
+<li>Capítulo 2 · Tu primera app con un agente: el Diario de Estudio</li>
+<li>Capítulo 3 · El arnés (harness): AGENTS.md, MEMORY.md y la constitución</li>
+<li>Capítulo 4 · Harness avanzado: comandos propios, skills y MCP</li>
+<li>Capítulo 5 · SDD: especificar antes de programar (mapa de calor y objetivo semanal)</li>
+<li>Capítulo 6 · Multiagentes: coordinador, planificador, implementador y revisor</li>
+<li>Capítulo 7 · Verificación final y errores típicos</li>
+<li>Checklist de reproducción completa</li>
+<li>Anexo A · index.html (código completo)</li>
+<li>Anexo B · styles.css (código completo)</li>
+<li>Anexo C · app.js (código completo)</li>
+<li>Anexo D · tests/app.test.js (tests completos)</li>
+<li>Anexo E · opencode.json (configuración MCP del proyecto)</li>
+<li>Anexo F · Estructura final del proyecto</li>
+</ol>
+<p class="small">Sobre las fuentes: esta guía es un documento independiente, escrito a partir del proyecto ya terminado (código, specs, apuntes propios de las 5 capas y memoria del proyecto). No reproduce el texto de los apuntes oficiales del curso (material de su autor, Días 1 a 3); si tienes acceso a ellos, úsalos como referencia junto a esta guía.</p>
+
+
+<h1 class="chap">Capítulo 0 · Antes de empezar</h1>
+<p>El objetivo final es construir, siguiendo el proceso del curso, una web estática llamada <b>Diario de Estudio</b>: registras sesiones de estudio (fecha, tema, minutos) y ves tu racha, tus totales y un mapa de calor. Todo con HTML, CSS y JavaScript puros, sin frameworks ni build: se abre con doble clic en el navegador.</p>
+<h2>Qué necesitas instalar (una sola vez)</h2>
+<table>
+<tr><th>Programa</th><th>Para qué</th><th>Comprueba que funciona</th></tr>
+<tr><td>Node.js LTS (desde nodejs.org)</td><td>Ejecuta los tests y las herramientas de skills/MCP</td><td><span class="inline">node --version</span></td></tr>
+<tr><td>Git (desde git-scm.com)</td><td>Historial de versiones; lo usa también el agente revisor</td><td><span class="inline">git --version</span></td></tr>
+<tr><td>VS Code (code.visualstudio.com)</td><td>Tu editor; la extensión Claude Code es opcional</td><td><span class="inline">code --version</span></td></tr>
+<tr><td>OpenCode (agente de IA en terminal)</td><td>El copiloto que programa contigo dentro del repo</td><td><span class="inline">opencode --version</span></td></tr>
+</table>
+<h2>Instalar OpenCode gratis, sin claves</h2>
+<p>OpenCode trae modelos gratuitos propios (por ejemplo <span class="inline">opencode/big-pickle</span>), así que puedes empezar sin ninguna cuenta ni pagar nada. En Windows, la instalación que funciona es esta:</p>
+<pre>npm config set allow-scripts=opencode-ai --location=user
+npm install -g opencode-ai</pre>
+<p>El primer comando da permiso al script de instalación del paquete (sin él, npm lo bloquea en silencio y el comando <span class="inline">opencode</span> nunca aparece). Al terminar, <b>cierra la terminal y abre una nueva</b>: las terminales ya abiertas no ven los programas recién instalados. Comprueba con <span class="inline">opencode --version</span>.</p>
+<div class="note">Si más adelante quieres más modelos, conéctalos una sola vez con <span class="inline">opencode auth login</span> (OpenRouter tiene modelos gratuitos con cuenta gratuita; Google AI Studio también da una clave gratuita con límites diario). Las claves viven en tu carpeta de usuario, nunca dentro de los proyectos ni en el chat.</div>
+<h2>Crear el proyecto</h2>
+<pre>mkdir diario-de-estudio
+cd diario-de-estudio
+git init</pre>
+<p>A partir de aquí trabajas <b>dentro</b> de esa carpeta con OpenCode abierto en ella. Todo lo que sigue ocurre dentro del repo: el agente lee tus archivos y tú supervisas cada cambio.</p>
+
+<h1 class="chap">Capítulo 1 · Fundamentos: modelos, contexto y prompts</h1>
+<h2>Qué es un LLM, en una frase útil</h2>
+<p>Un modelo de lenguaje <b>predice el siguiente token probable</b> una y otra vez a partir de su entrenamiento. No «sabe» tu proyecto: solo ve lo que le enseñas en cada petición. Esa «mochila» de información se llama <b>ventana de contexto</b> (tu prompt más el contexto que adjuntes). Conclusión práctica: dirigir bien el contexto es media ingeniería de este curso.</p>
+<h2>Qué modelo usar para cada cosa</h2>
+<table>
+<tr><th>Tipo</th><th>Cuándo</th></tr>
+<tr><td>De razonamiento («thinking»)</td><td>Planificar, especificar, revisar y depurar. Más lentos y caros.</td></tr>
+<tr><td>Rápidos / de código</td><td>El día a día: editar código de forma mecánica. Equilibrio velocidad-calidad.</td></tr>
+<tr><td>Pequeños o locales</td><td>Privacidad y coste cero, a cambio de menos capacidad.</td></tr>
+</table>
+<p>Regla práctica: <b>modelo potente para especificar y revisar; modelo rápido para implementar</b>. Dentro de OpenCode cambias al instante con <span class="inline">/models</span>, sin cerrar nada.</p>
+<h2>Chat frente a agente</h2>
+<table>
+<tr><th>Chat</th><th>Agente (en tu repo)</th></tr>
+<tr><td>Pregunta y respuesta, sin acceso a tu sistema, un turno, copiar y pegar</td><td>Bucle autónomo: lee y escribe archivos, ejecuta comandos, comprueba resultados e itera, bajo tu supervisión</td></tr>
+</table>
+<h2>Prompt engineering: la estructura que funciona</h2>
+<p>«Hazme una app» sin contexto produce código genérico. Un prompt que produce código <i>de tu proyecto</i> lleva cuatro piezas:</p>
+<pre>Rol:        quién actúa (p. ej. «desarrollador frontend senior»)
+Contexto:   qué proyecto, qué objetivo, qué restricciones
+Tarea:      exactamente qué construir, funcionalidad a funcionalidad
+Formato:    qué quieres recibir al final (resumen, pasos para probar...)</pre>
+<p>Y una idea que atraviesa todo el curso: <b>vibe coding</b> (decir «hazlo» y aceptar lo que salga) sirve para prototipar rápido, pero se rompe al crecer. La <b>ingeniería</b> es lo contrario: especificas, planificas, implementas por tareas pequeñas y validas. El nuevo programador no teclea menos: decide mejor.</p>
+
+<h1 class="chap">Capítulo 2 · Tu primera app: el Diario de Estudio</h1>
+<h2>Modo Plan primero, código después</h2>
+<p>Abre OpenCode en la carpeta del proyecto y cambia al agente <b>Plan</b> (con <span class="inline">Shift+TAB</span> o el selector <span class="inline">/agents</span>). El modo Plan analiza y propone, pero no toca código: úsalo para tareas grandes. El modo <b>Build</b> implementa lo aprobado.</p>
+<h2>Prompt inicial tipo (redactado para esta guía)</h2>
+<pre>Rol: actúas como desarrollador frontend senior. Escribe código
+simple y claro, para alguien que empieza a programar.
+
+Contexto: creo desde cero «Diario de Estudio», una web para
+registrar sesiones de estudio y ver la racha motivadora de
+días seguidos. Primera versión sencilla; crecerá poco a poco.
+
+Tarea:
+1. Formulario con fecha (hoy por defecto, pero editable),
+   tema (obligatorio) y minutos (mayor que 0, obligatorio).
+2. La racha actual en grande, con el fuego de la racha.
+3. La lista de sesiones, de la más reciente a la más antigua.
+4. Guardar en localStorage para no perder nada al recargar.
+
+Restricciones:
+- Solo HTML, CSS y JavaScript puros, sin frameworks ni
+  librerías. Tres archivos: index.html, styles.css, app.js.
+- Debe funcionar abriendo index.html con doble clic, sin
+  servidor (nada de módulos ES ni fetch a archivos locales).
+- Todos los textos de la interfaz, en español.
+- Las fechas, siempre en hora local (nunca UTC).
+
+Formato de salida: crea los tres archivos, y al terminar
+resume qué has creado, cómo probarlo y qué decisiones
+tienes que revisar yo.</pre>
+<p>Revisa el plan antes de aprobarlo. Cuando lo apruebes y cambies a Build, el agente crea los archivos. Tu trabajo no es teclear: es <b>leer lo generado, entenderlo y verificarlo</b>.</p>
+<h2>Cómo está organizada la app (y por qué)</h2>
+<table>
+<tr><th>Archivo</th><th>Responsabilidad</th></tr>
+<tr><td><span class="inline">index.html</span></td><td>Estructura y textos. Carga <span class="inline">app.js</span> como script clásico al final, para que funcione en <span class="inline">file://</span></td></tr>
+<tr><td><span class="inline">styles.css</span></td><td>Presentación y diseño responsive (móvil 375 px sin romper)</td></tr>
+<tr><td><span class="inline">app.js</span></td><td>La lógica (fechas, racha, estadísticas) como <b>funciones puras</b> separadas de la interfaz, más la persistencia en localStorage</td></tr>
+</table>
+<p>La decisión de arquitectura más importante del proyecto: la lógica son funciones puras que reciben «hoy» como texto <span class="inline">"AAAA-MM-DD"</span>, sin tocar el DOM ni el almacenamiento. Así se pueden probar con Node sin navegador. La interfaz vive aislada en una función de arranque.</p>
+<h2>Las reglas de fechas (el bug clásico del curso)</h2>
+<ul>
+<li>Guarda las fechas como texto en hora <b>local</b>, con ceros a la izquierda.</li>
+<li>Para construir «hoy», usa los métodos locales (año, mes, día). <b>Nunca</b> <span class="inline">toISOString()</span> para obtener el día: devuelve la fecha en UTC y desplaza el día según tu zona horaria.</li>
+<li><b>Nunca</b> <span class="inline">new Date("AAAA-MM-DD")</span>: se interpreta en UTC. Convierte con año/mes/día locales.</li>
+<li>Para sumar días, usa el calendario (setDate), <b>nunca milisegundos</b>: un día no siempre dura 24 h (cambio de hora).</li>
+</ul>
+<h2>Las reglas de la racha</h2>
+<ul>
+<li>Cuentan los <b>días únicos</b> con sesión: varias sesiones el mismo día son 1 día.</li>
+<li>La racha actual termina hoy; si hoy no hay sesión pero ayer sí, sigue viva hasta que acabe el día.</li>
+<li>Las fechas futuras no suman nunca.</li>
+<li>La mejor racha se calcula siempre desde las sesiones guardadas (sin campo nuevo persistido): una sola fuente de verdad, nada que migrar.</li>
+</ul>
+<h2>Probar la primera versión</h2>
+<pre>Doble clic en index.html (o ábrelo en tu navegador):
+1. Registra una sesión de hoy: comprueba tema error si falta.
+2. Registra ayer y anteayer: la racha debe mostrar 3.
+3. Recarga la página: los datos siguen ahí (localStorage).</pre>
+<p>Formato de datos guardados: una clave en localStorage con un array de objetos { date, topic, minutes }. Al leer, lo inválido se descarta (normalización) para que un dato corrupto nunca tire la app ni borre el resto.</p>
+
+<h1 class="chap">Capítulo 3 · El arnés: reglas, memoria y constitución</h1>
+<p>El <b>harness</b> (arnés) es todo lo que rodea al modelo para que actúe con criterio: contexto, herramientas y guardarraíles (reglas y comprobaciones). Se construye con tres archivos:</p>
+<h2>AGENTS.md — las instrucciones del proyecto</h2>
+<p>Entre 30 y 50 líneas, con estas secciones: de qué va el proyecto; cómo leer el contexto antes de tocar código (esta guía, la constitución, la spec activa y la memoria); cableado no obvio que hay que saber (por ejemplo: «app.js es un script clásico que además exporta con module.exports para poder testearlo en Node; no lo pases a módulos ES»); trampas conocidas (fechas, racha, formato de datos); memoria; flujo SDD; y límites con triple semáforo: <b>siempre</b> / <b>pregunta antes</b> / <b>nunca</b> (sin secretos en archivos versionados, sin dependencias sorpresa).</p>
+<h2>MEMORY.md — la memoria entre sesiones</h2>
+<p>El modelo no recuerda nada entre sesiones: la memoria es lo que escribes. Estructura: estado actual, decisiones (y por qué), aprendizajes y errores a evitar, próximos pasos. Máximo ~50 líneas: se resume o se borra lo que ya no aporta. Al terminar cada tarea se actualiza; si una decisión se vuelve regla permanente, se propone moverla a AGENTS.md. Nunca guardes ahí datos sensibles.</p>
+<div class="note">Error real del proyecto, documentado en su MEMORY.md: en Windows, los .md guardados con PowerShell 5.1 llevan BOM UTF-8 y el frontmatter deja de reconocerse (los comandos propios desaparecen de OpenCode). Guarda siempre UTF-8 <b>sin BOM</b>. La plantilla Base lo previene además con un .editorconfig.</div>
+<h2>Constitución — los 6 principios</h2>
+<ol>
+<li><b>Simplicidad primero:</b> la solución más sencilla que funcione; sin dependencias ni complejidad extra salvo que una spec lo pida.</li>
+<li><b>La spec manda:</b> nada se implementa si no está en la spec activa; si falta una decisión, se para y se pregunta.</li>
+<li><b>Lógica separada de interfaz:</b> funciones puras que reciben los datos (como «hoy») como parámetro, probables sin navegador.</li>
+<li><b>Tests como puerta:</b> la lógica se prueba con tests automáticos; prohibido avanzar con tests en rojo.</li>
+<li><b>Los datos del usuario son sagrados:</b> compatibilidad hacia atrás siempre; las fechas en hora local, nunca en UTC.</li>
+<li><b>Idioma:</b> código en inglés; interfaz y documentación en español.</li>
+</ol>
+<p>Todo lo demás (comandos, specs, agentes) debe cumplir estos principios. Viven en <span class="inline">docs/constitution.md</span>.</p>
+
+<h1 class="chap">Capítulo 4 · Harness avanzado: comandos, skills y MCP</h1>
+<h2>Comandos personalizados</h2>
+<p>Un comando propio es un prompt reutilizable que lanzas tú con <span class="inline">/nombre</span>; el agente nunca lo ejecuta por iniciativa propia. Se crea como un Markdown en <span class="inline">.opencode/commands/</span> con <span class="inline">description</span>, <span class="inline">agent</span> (plan o build) y marcadores <span class="inline">$ARGUMENTS</span>, <span class="inline">$1</span>, <span class="inline">$2</span> para los parámetros. Tras crearlos, reinicia OpenCode.</p>
+<table>
+<tr><th>Comando</th><th>Para qué</th><th>Agente</th></tr>
+<tr><td><span class="inline">/feature &lt;idea&gt;</span></td><td>Planificar una funcionalidad pequeña sin tocar código</td><td>plan</td></tr>
+<tr><td><span class="inline">/sdd-constitution</span></td><td>Crear o revisar la constitución</td><td>plan</td></tr>
+<tr><td><span class="inline">/sdd-spec &lt;NNN-nombre&gt; &lt;idea&gt;</span></td><td>Escribir la spec (entrevista breve de aclaraciones)</td><td>plan</td></tr>
+<tr><td><span class="inline">/sdd-clarify &lt;spec&gt;</span></td><td>Revisión QA: detecta ambigüedades, no las resuelve sin ti</td><td>plan</td></tr>
+<tr><td><span class="inline">/sdd-plan &lt;spec&gt;</span></td><td>Plan técnico: archivos, funciones, decisiones</td><td>plan</td></tr>
+<tr><td><span class="inline">/sdd-tasks &lt;spec&gt;</span></td><td>Trocear el plan en tareas pequeñas y verificables</td><td>plan</td></tr>
+<tr><td><span class="inline">/sdd-implement &lt;spec&gt; &lt;Tn&gt;</span></td><td>Implementar UNA tarea, con tests primero</td><td>build</td></tr>
+<tr><td><span class="inline">/sdd-validate &lt;spec&gt;</span></td><td>Validar requisito por requisito (tests + navegador)</td><td>build</td></tr>
+<tr><td><span class="inline">/sdd-change &lt;spec&gt; &lt;requisito&gt;</span></td><td>Mantenimiento: primero se cambia la spec, luego el código</td><td>plan</td></tr>
+<tr><td><span class="inline">/sdd-status &lt;spec&gt;</span></td><td>Dónde estamos: fase actual y siguiente paso exacto</td><td>plan</td></tr>
+</table>
+<h2>Skills: conocimiento reutilizable que el agente carga solo</h2>
+<p>Una skill es un <span class="inline">SKILL.md</span> con nombre y descripción; el agente la carga cuando la tarea encaja con su descripción. En este proyecto: <b>sdd</b> (el flujo completo, con plantillas) y <b>local-dates</b> (las reglas de fechas del Capítulo 2, con su checklist). Las de terceros se instalan desde skills.sh, por ejemplo:</p>
+<pre>npx skills add vercel-labs/agent-skills --skill web-design-guidelines
+npx skills add https://github.com/anthropics/skills --skill frontend-design</pre>
+<p>Starter pack recomendado en el curso: find-skills, grill-me, frontend-design, web-design-guidelines y systematic-debugging. Revisa siempre el contenido de una skill antes de instalarla: se convierte en instrucciones que tu agente seguirá.</p>
+<h2>MCP: conectar herramientas externas</h2>
+<p>MCP (Model Context Protocol) es el estándar abierto para conectar el agente con herramientas y datos externos: OpenCode actúa de anfitrión y cada servidor MCP le ofrece funciones (tools). Se declaran en <span class="inline">opencode.json</span> y se listan/conectan con <span class="inline">/mcps</span>. Los del curso:</p>
+<table>
+<tr><th>Servidor</th><th>Tipo</th><th>Para qué en este proyecto</th></tr>
+<tr><td>chrome-devtools</td><td>Local (npx)</td><td>Abrir la web, probarla, leer la consola, captura móvil 375 px: es la verificación de interfaz</td></tr>
+<tr><td>context7</td><td>Remoto</td><td>Documentación actualizada de librerías cuando programes con alguna</td></tr>
+<tr><td>github</td><td>Remoto</td><td>Operar sobre GitHub con tu token (solo por variable de entorno, nunca en el archivo)</td></tr>
+<tr><td>figma / supabase</td><td>Remoto</td><td>Diseño y base de datos cuando el proyecto los necesite (se conectan la primera vez con /mcps)</td></tr>
+</table>
+<p>La configuración completa que usa este proyecto está en el Anexo E. Regla de seguridad: un MCP local ejecuta código en tu máquina con tus permisos; instala solo servidores de fuentes conocidas y revisa el comando exacto antes de aceptarlo.</p>
+<div class="okbox"><b>Prompt de prueba</b> (redactado para esta guía): «Usa Chrome DevTools para probar el Diario de Estudio: abre index.html, registra sesiones hoy, ayer y anteayer, comprueba que la racha muestra 3 y que no hay errores en consola, y haz una captura a 375 px de ancho».</div>
+
+<h1 class="chap">Capítulo 5 · SDD: especificar antes de programar</h1>
+<p><b>SDD</b> (Spec-Driven Development) es desarrollar definiendo primero qué debe hacer el sistema —requisitos, límites y criterios de aceptación— y usando esa especificación para guiar y comprobar la implementación.</p>
+<h2>Taxonomía: tres formas de usar la spec</h2>
+<ul>
+<li><b>Spec-first:</b> la spec arranca el trabajo; al generar el código se edita directamente y la spec muere.</li>
+<li><b>Spec-anchored:</b> la spec se mantiene viva y guía la evolución. Es la recomendada para empezar y la de este proyecto.</li>
+<li><b>Spec-as-source:</b> solo se edita la spec; el código se genera desde ella y no se toca a mano.</li>
+</ul>
+<h2>EARS: requisitos sin ambigüedad</h2>
+<p>Plantillas fijas que convierten cada requisito en algo casi testeable: «CUANDO ocurre X, EL SISTEMA responde Y» · «SI se cumple la condición, ENTONCES EL SISTEMA…» · «MIENTRAS dure el estado…» · «EL SISTEMA siempre…».</p>
+<h2>El flujo completo, paso a paso</h2>
+<table>
+<tr><th>Paso</th><th>Artefacto</th><th>Comando</th></tr>
+<tr><td>1. Constitución (una vez)</td><td><span class="inline">docs/constitution.md</span></td><td><span class="inline">/sdd-constitution</span></td></tr>
+<tr><td>2. Especificación</td><td><span class="inline">specs/NNN-nombre/spec.md</span></td><td><span class="inline">/sdd-spec</span></td></tr>
+<tr><td>3. Clarificación (QA)</td><td>revisión de la spec contigo</td><td><span class="inline">/sdd-clarify</span></td></tr>
+<tr><td>4. Plan</td><td><span class="inline">plan.md</span></td><td><span class="inline">/sdd-plan</span></td></tr>
+<tr><td>5. Tareas</td><td><span class="inline">tasks.md</span></td><td><span class="inline">/sdd-tasks</span></td></tr>
+<tr><td>6. Implementación (una tarea cada vez, tests primero)</td><td>código + tests</td><td><span class="inline">/sdd-implement</span></td></tr>
+<tr><td>7. Validación requisito por requisito</td><td>veredicto</td><td><span class="inline">/sdd-validate</span></td></tr>
+<tr><td>Mantenimiento</td><td>primero la spec, luego el código</td><td><span class="inline">/sdd-change</span></td></tr>
+</table>
+<p>Reglas de oro de la skill sdd: nunca pasar de fase sin tu aprobación explícita; la spec manda; un cambio se hace primero en la spec; al terminar cada fase se actualiza MEMORY.md; una tarea por implementación, con los tests en verde.</p>
+<h2>Ejemplo real 1: spec 001, el mapa de calor</h2>
+<p>Problema: la lista de sesiones no muestra la constancia de un vistazo. Solución especificada: un mapa tipo GitHub de las últimas 12 semanas completas (84 celdas, columnas de lunes a domingo), con intensidad 0–4 según los minutos totales del día (0 = sin minutos; 1 = hasta 30; 2 = hasta 60; 3 = hasta 90; 4 = más de 90). Casos límite escritos <b>antes</b> de programar: los días futuros se pintan a nivel 0 aunque tengan minutos guardados, varios registros el mismo día se suman, los datos corruptos se ignoran sin romper el mapa, y al pasar el cursor se lee «AAAA-MM-DD — N min». Implementación: funciones puras nuevas para niveles y celdas, tests primero, y validación con node --test más Chrome DevTools (incluida la vista móvil, donde el mapa puede desplazar por dentro pero no debe romper la página).</p>
+<h2>Ejemplo real 2: spec 002, el objetivo semanal</h2>
+<p>Problema: el total de minutos de la semana no tiene referencia. Solución: fijar un objetivo semanal de minutos y ver el progreso («Esta semana: 120 de 300 min · faltan 180 min · 40 %», con mensaje de cumplimiento al alcanzarlos). Definiciones cerradas en la spec: objetivo válido = entero positivo; guardar vacío o 0 lo quita; el porcentaje se redondea al entero más próximo con aritmética exacta; y dos garantías que costaron tests: un objetivo guardado corrupto se trata como «sin objetivo» sin tocar las sesiones, y si el objetivo no puede guardarse, la vista actual sigue funcionando. Clave de oro de esta spec: <b>fijar o romper el objetivo nunca debe perder ni una sesión registrada</b>.</p>
+<h2>Comandos de test que usarás a todas horas</h2>
+<pre>node --test                                        # todos los tests
+node --test tests/app.test.js                      # un archivo
+node --test --test-name-pattern="racha" tests/app.test.js   # por nombre</pre>
+
+<h1 class="chap">Capítulo 6 · Multiagentes: repartir el trabajo</h1>
+<p>Un agente personalizado es un Markdown en <span class="inline">.opencode/agents/</span> con instrucciones, permisos y, si quieres, modelo propio. Si su modo es <span class="inline">primary</span>, es tu interlocutor (se invoca con <span class="inline">@</span>); si es <span class="inline">subagent</span>, trabaja en una sesión separada cuando se le delega. OpenCode ya trae principales (build y plan) y subagentes generales (general y explore, este último solo lectura).</p>
+<table>
+<tr><th>Agente de este proyecto</th><th>Modo</th><th>Rol y permisos clave</th></tr>
+<tr><td>coordinator</td><td>primary</td><td>Habla contigo y dirige el flujo. Sin editar, sin shell, sin web: solo delega en los otros tres.</td></tr>
+<tr><td>planner</td><td>subagent</td><td>Redacta spec, plan y tareas. Solo puede escribir dentro de specs/.</td></tr>
+<tr><td>implementer</td><td>subagent</td><td>Ejecuta UNA tarea aprobada: tests primero, código, tests en verde, marca la tarea y para.</td></tr>
+<tr><td>reviewer</td><td>subagent</td><td>Revisa como QA y valida requisito por requisito. Nunca edita; shell solo para tests y git diff. Veredicto: APROBADO o CAMBIOS NECESARIOS.</td></tr>
+</table>
+<h2>El flujo, y la lección más importante</h2>
+<pre>coordinator → planner (spec) → reviewer (clarificación)
+  ↓  PARA hasta tu aprobación
+planner (plan + tareas) → PARA hasta tu aprobación
+  ↓
+implementer (tarea a tarea) → reviewer (validación RF por RF)
+  ↓
+correcciones (máx. 2 vueltas) → cierre y memoria actualizada</pre>
+<div class="note"><b>Lección clave:</b> los subagentes NO ven la conversación del coordinador. Cada llamada debe llevar todo el contexto necesario (objetivo, archivos, reglas, qué se espera de salida). Sé generoso al delegar: explícale todo en cada llamada.</div>
+<p>Ejemplo de uso: con <span class="inline">coordinator</span> activo, pídele «quiero añadir un objetivo semanal de estudio; sigue el flujo SDD completo», y observa cómo pregunta de una en una, redacta la spec y <b>para</b> antes de planificar. Otro uso avanzado: lanzar tres revisiones en paralelo con focos distintos (constitución y fechas, interfaz y móvil, tests) y juntar los informes.</p>
+<h2>El siguiente nivel (visión, no tarea de hoy)</h2>
+<p>Del equipo de agentes se pasa a sistemas mayores: <b>loop engineering</b> (ciclos de ejecutar-comprobar-corregir hasta un límite), <b>graph engineering</b> (agentes y tareas como grafo), <b>AgentOps</b> (supervisión con registros y métricas) y la <b>software factory</b> (personas que fijan objetivos y criterios; agentes que producen y validan de forma repetible). La habilidad que gana valor no es la sintaxis: es fundamentos, requisitos, diseño, supervisión y evaluación.</p>
+
+<h1 class="chap">Capítulo 7 · Verificación final y errores típicos</h1>
+<h2>Verificación estándar tras cada cambio</h2>
+<pre>1. node --test                     → todo en verde
+2. Abrir index.html y probar la funcionalidad a mano
+3. Chrome DevTools: consola sin errores + vista móvil 375 px
+4. Actualizar MEMORY.md y, si aplica, marcar la tarea en tasks.md
+5. git status / git diff: revisa qué ha cambiado antes de commitear</pre>
+<h2>Errores típicos y su arreglo</h2>
+<table>
+<tr><th>Síntoma</th><th>Causa y arreglo</th></tr>
+<tr><td>Los comandos /feature o /sdd-* no aparecen en OpenCode</td><td>El .md se guardó con BOM UTF-8 (típico de PowerShell 5.1) y el frontmatter no se reconoce. Vuelve a guardar en UTF-8 sin BOM (un .editorconfig con charset=utf-8 lo evita).</td></tr>
+<tr><td>La racha salta un día o se atrasa uno</td><td>Fechas en UTC: <span class="inline">toISOString()</span> o <span class="inline">new Date("AAAA-MM-DD")</span>. Usa métodos locales y suma días con el calendario, nunca con milisegundos.</td></tr>
+<tr><td>«opencode no se reconoce» en la terminal</td><td>No está instalado o la terminal se abrió antes de instalarlo. Reinstala (Capítulo 0) y abre una terminal NUEVA.</td></tr>
+<tr><td>OpenCode no arranca y se queja de su base de datos</td><td>El archivo opencode.db quedó corrupto. Con OpenCode cerrado, renómbralo a opencode.db.bak: se crea uno limpio. Tus claves no se pierden (viven en auth.json); solo se pierde el historial de sesiones guardado.</td></tr>
+<tr><td>«Modelo no encontrado» al arrancar</td><td>El modelo de opencode.json no existe o el proveedor no está conectado. Escribe /models y elige uno de la lista.</td></tr>
+<tr><td>El servidor de desarrollo no ve la clave nueva</td><td>Reinicia el servidor tras cambiar el archivo de entorno (Ctrl+C y arranca de nuevo).</td></tr>
+<tr><td>Dos servidores en el mismo puerto</td><td>Deja solo uno levantado; el segundo fallará de forma confusa.</td></tr>
+</table>
+<h2>Checklist final de reproducción</h2>
+<div class="okbox">
+☐ Node, Git, VS Code y OpenCode instalados y verificados (Capítulo 0)<br>
+☐ index.html se abre con doble clic y guarda sesiones<br>
+☐ Racha, mejor racha, totales semanal/mensual y lista correctos con sesiones de hoy/ayer/anteayer<br>
+☐ AGENTS.md, MEMORY.md y docs/constitution.md creados y leídos por el agente<br>
+☐ Mis comandos /feature y /sdd-* responden en OpenCode<br>
+☐ Spec 001 (mapa de calor) y spec 002 (objetivo semanal) escritas antes que el código<br>
+☐ node --test en verde<br>
+☐ Verificado en Chrome a 375 px, sin errores en consola<br>
+☐ git init + primer commit limpio (solo a tu nombre, sin atribuciones)
+</div>
+<p>Si cumples esos nueve puntos, has reproducido el curso entero: no solo la app, sino la forma de trabajar — especificar, planificar, implementar por tareas con tests, validar y delegar con criterio.</p>
+
+<section class="annex"><h1>Anexo A · index.html</h1><p>La estructura: formulario de sesiones, resumen, objetivo semanal y mapa de calor. Fíjate en que app.js se carga como script clásico al final del body.</p><p class="small">Ruta en el proyecto: <span class="inline">index.html</span> · 99 líneas</p><pre>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8" /&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+  &lt;meta name="theme-color" content="#d8deea" /&gt;
+  &lt;title&gt;Diario de Estudio&lt;/title&gt;
+  &lt;link rel="stylesheet" href="styles.css" /&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;a class="skip-link" href="#contenido"&gt;Saltar al contenido&lt;/a&gt;
+  &lt;main class="layout" id="contenido" tabindex="-1"&gt;
+    &lt;header class="hero"&gt;
+      &lt;h1&gt;Diario de Estudio&lt;/h1&gt;
+      &lt;p class="subtitle"&gt;Registra tus sesiones y mira tu racha crecer 🔥&lt;/p&gt;
+      &lt;div class="streak-box" aria-live="polite"&gt;
+        &lt;span class="streak-fire" aria-hidden="true"&gt;🔥&lt;/span&gt;
+        &lt;span class="streak-number" id="streak-value"&gt;0&lt;/span&gt;
+        &lt;span class="streak-label" id="streak-label"&gt;días de racha&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class="hero-stats"&gt;
+        &lt;div class="hero-stat"&gt;
+          &lt;strong id="best-streak-value"&gt;0&lt;/strong&gt;
+          &lt;span&gt;mejor racha&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class="hero-stat"&gt;
+          &lt;strong id="week-minutes-value"&gt;0 min&lt;/strong&gt;
+          &lt;span&gt;esta semana&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class="hero-stat"&gt;
+          &lt;strong id="month-days-value"&gt;0&lt;/strong&gt;
+          &lt;span&gt;días este mes&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/header&gt;
+
+    &lt;section class="card" aria-labelledby="weekly-goal-title"&gt;
+      &lt;h2 id="weekly-goal-title"&gt;Objetivo semanal&lt;/h2&gt;
+      &lt;div class="goal-controls"&gt;
+        &lt;label for="weekly-goal-input"&gt;Objetivo semanal (minutos)&lt;/label&gt;
+        &lt;input id="weekly-goal-input" type="text" inputmode="numeric" autocomplete="off" placeholder="300" aria-describedby="weekly-goal-hint" /&gt;
+        &lt;button id="save-weekly-goal" type="button" class="primary"&gt;Guardar objetivo&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;p id="weekly-goal-error" class="error" role="alert" hidden&gt;&lt;/p&gt;
+      &lt;p id="weekly-goal-hint" class="goal-hint"&gt;Fija un objetivo semanal para ver tu progreso&lt;/p&gt;
+      &lt;div id="weekly-goal-progress" hidden&gt;
+        &lt;p id="weekly-goal-progress-text"&gt;&lt;/p&gt;
+        &lt;div id="weekly-goal-bar" class="goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext=""&gt;&lt;div id="weekly-goal-bar-fill" class="goal-bar-fill"&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;p id="weekly-goal-completed" class="goal-completed" role="status" hidden&gt;¡Objetivo cumplido!&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section class="card" aria-labelledby="form-title"&gt;
+      &lt;h2 id="form-title"&gt;Registrar una sesión&lt;/h2&gt;
+      &lt;form id="session-form" novalidate&gt;
+        &lt;label for="date-input"&gt;Fecha&lt;/label&gt;
+        &lt;input type="date" id="date-input" name="date" autocomplete="off" required /&gt;
+
+        &lt;label for="topic-input"&gt;Tema&lt;/label&gt;
+        &lt;input type="text" id="topic-input" name="topic" autocomplete="off" placeholder="Ej.: Fracciones equivalentes…" required /&gt;
+
+        &lt;label for="minutes-input"&gt;Minutos&lt;/label&gt;
+        &lt;input type="number" id="minutes-input" name="minutes" min="1" step="1" inputmode="numeric" autocomplete="off" placeholder="30" required /&gt;
+
+        &lt;p id="form-error" class="error" role="alert" hidden&gt;&lt;/p&gt;
+        &lt;button type="submit" class="primary"&gt;Guardar sesión&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/section&gt;
+
+    &lt;section class="card" aria-labelledby="heatmap-title"&gt;
+      &lt;h2 id="heatmap-title"&gt;Mapa de calor&lt;/h2&gt;
+      &lt;p class="muted"&gt;Últimas 12 semanas · cuanto más intenso el color, más minutos ese día.&lt;/p&gt;
+      &lt;div id="heatmap" class="heatmap" role="img" aria-label="Mapa de calor de los últimos días estudiados"&gt;&lt;/div&gt;
+      &lt;div class="heatmap-legend" aria-hidden="true"&gt;
+        &lt;span&gt;Menos&lt;/span&gt;
+        &lt;span class="heat-day level-0"&gt;&lt;/span&gt;
+        &lt;span class="heat-day level-1"&gt;&lt;/span&gt;
+        &lt;span class="heat-day level-2"&gt;&lt;/span&gt;
+        &lt;span class="heat-day level-3"&gt;&lt;/span&gt;
+        &lt;span class="heat-day level-4"&gt;&lt;/span&gt;
+        &lt;span&gt;Más&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+
+    &lt;section class="card" aria-labelledby="list-title"&gt;
+      &lt;h2 id="list-title"&gt;Sesiones&lt;/h2&gt;
+      &lt;p id="empty-state" class="muted"&gt;Todavía no hay sesiones. ¡Registra la primera!&lt;/p&gt;
+      &lt;ul id="sessions-list" class="sessions"&gt;&lt;/ul&gt;
+    &lt;/section&gt;
+
+    &lt;footer class="muted center"&gt;
+      Tus sesiones se guardan solo en este navegador (localStorage).
+    &lt;/footer&gt;
+  &lt;/main&gt;
+  &lt;!-- Sin type="module": debe funcionar abriendo el archivo con doble clic (file://) --&gt;
+  &lt;script src="app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre></section>
+<section class="annex"><h1>Anexo B · styles.css</h1><p>El diseño responsive del cuaderno de registro, pensado también para móvil (375 px).</p><p class="small">Ruta en el proyecto: <span class="inline">styles.css</span> · 190 líneas</p><pre>/*
+ * Diario de Estudio — diseño "cuaderno de registro".
+ * Tinta azul de bolígrafo sobre papel frío; el único gesto llamativo es la
+ * racha subrayada con rotulador. Sin fuentes web ni dependencias: funciona
+ * abriendo index.html con doble clic (file://).
+ */
+:root {
+  --ink: #182338;
+  --paper: #f8f9fb;
+  --desk: #d8deea;
+  --biro: #2456c9;
+  --biro-dark: #173a8f;
+  --highlighter: #ffcf3f;
+  --line: #d7deeb;
+  --muted: #55667f;
+  --error-bg: #fdecec;
+  --error-ink: #9c1c1c;
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--desk);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -56px;
+  z-index: 10;
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 4px;
+  transition: top .15s ease;
+}
+.skip-link:focus { top: 12px; }
+.layout {
+  max-width: 800px;
+  margin: 24px auto;
+  background: var(--paper);
+  /* Línea de margen roja del cuaderno, solo en pantallas anchas */
+  background-image: linear-gradient(to right, transparent 44px, #e5a3a3 44px, #e5a3a3 45px, transparent 45px);
+  padding: 36px 40px 32px 64px;
+  box-shadow: 0 2px 14px rgb(24 35 56 / 18%);
+}
+.hero { margin-bottom: 28px; }
+.hero h1 {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  line-height: 1.1;
+  text-wrap: balance;
+  margin: 0 0 6px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--ink);
+  display: inline-block;
+}
+.subtitle { color: var(--muted); margin: 10px 0 18px; max-width: 34rem; line-height: 1.5; }
+.streak-box { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.streak-fire { font-size: 1.5rem; }
+.streak-number {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: clamp(3rem, 10vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  /* Subrayado de rotulador: el único acento cromático decorativo de la página */
+  background-image: linear-gradient(to bottom, transparent 68%, var(--highlighter) 68%, var(--highlighter) 94%, transparent 94%);
+  padding: 0 6px;
+}
+.streak-label { font-size: 1.05rem; font-weight: 600; color: var(--biro-dark); }
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 20px;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.hero-stat { padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 2px; }
+.hero-stat + .hero-stat { border-left: 1px solid var(--line); }
+.hero-stat strong {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+}
+.hero-stat span { color: var(--muted); font-size: .88rem; }
+.card { border-top: 2px solid var(--ink); padding: 22px 2px 26px; }
+.card h2 {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  font-size: 1.3rem;
+  margin: 0 0 14px;
+  text-wrap: balance;
+}
+form { display: flex; flex-direction: column; gap: 6px; max-width: 30rem; }
+form label { font-weight: 600; color: var(--ink); margin-top: 10px; font-size: .95rem; }
+input {
+  font: inherit;
+  touch-action: manipulation;
+  padding: 10px 12px;
+  border: 1px solid #aebbd2;
+  border-radius: 4px;
+  background: #fff;
+  width: 100%;
+  color: var(--ink);
+}
+input:focus { outline: 3px solid var(--biro); outline-offset: 1px; border-color: var(--biro); }
+input:focus-visible { outline: 3px solid var(--biro); outline-offset: 2px; }
+button.primary {
+  font: inherit;
+  touch-action: manipulation;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 16px;
+  align-self: flex-start;
+  background: var(--biro);
+  color: #fff;
+  border: 0;
+  border-radius: 4px;
+  padding: 11px 20px;
+  transition: background-color .15s ease;
+}
+button.primary:hover { background: var(--biro-dark); }
+button.primary:focus-visible,
+a:focus-visible {
+  /* Foco de bolígrafo (antes rotulador): el rotulador queda solo en la racha */
+  outline: 3px solid var(--biro);
+  outline-offset: 2px;
+}
+.error { background: var(--error-bg); color: var(--error-ink); padding: 10px 12px; border-radius: 4px; margin: 12px 0 0; }
+.muted { color: var(--muted); }
+/* Objetivo semanal (spec 002) */
+.goal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.goal-controls &gt; * { min-width: 0; }
+.goal-controls label { font-weight: 600; color: var(--ink); }
+#weekly-goal-input { font-size: 16px; flex: 1 1 12rem; min-width: 0; }
+#save-weekly-goal { margin-top: 0; } /* anula el margen de button.primary dentro de la fila */
+.goal-hint { color: var(--muted); margin: 10px 0 0; }
+#weekly-goal-progress-text { overflow-wrap: anywhere; margin: 12px 0 8px; }
+.goal-bar { height: 12px; background: #e3e8f2; border-radius: 999px; overflow: hidden; }
+.goal-bar-fill { height: 100%; width: 0; background: var(--biro); border-radius: 999px; }
+.goal-completed { color: #137333; font-weight: 700; margin: 10px 0 0; }
+.center { text-align: left; }
+footer.center { border-top: 1px solid var(--line); padding-top: 14px; font-size: .88rem; }
+.sessions { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+.session {
+  display: grid;
+  grid-template-columns: 11.5rem 1fr auto;
+  align-items: baseline;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.session:last-child { border-bottom: 0; }
+.session-date { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.session-topic { font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
+.session-minutes {
+  color: var(--biro-dark);
+  border: 1.5px solid var(--biro);
+  border-radius: 4px;
+  padding: 2px 9px;
+  font-size: .82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Mapa de calor */
+.heatmap { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 6px; }
+.heat-week { display: flex; flex-direction: column; gap: 3px; }
+.heat-day { width: 13px; height: 13px; border-radius: 3px; display: inline-block; flex: none; }
+.heat-day.level-0 { background: #e3e8f2; }
+.heat-day.level-1 { background: #b9ccf2; }
+.heat-day.level-2 { background: #7fa0e8; }
+.heat-day.level-3 { background: #2b56c6; }
+.heat-day.level-4 { background: #173a8f; }
+.heat-day.future { opacity: .45; }
+.heatmap-legend { display: flex; align-items: center; gap: 4px; justify-content: flex-start; font-size: .78rem; color: var(--muted); margin-top: 6px; }
+@media (max-width: 640px) {
+  .layout { margin: 0; padding: 24px 18px 32px; background-image: none; box-shadow: none; }
+  .goal-controls { flex-direction: column; align-items: stretch; }
+  #weekly-goal-input { flex: none; width: 100%; min-height: 44px; }
+  #save-weekly-goal { width: 100%; min-height: 44px; align-self: stretch; }
+}
+@media (max-width: 560px) {
+  .session { grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .session-date { grid-column: 1 / -1; }
+  .streak-number { font-size: 3.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</pre></section>
+<section class="annex"><h1>Anexo C · app.js</h1><p>La lógica completa: funciones puras de fechas, racha, estadísticas, mapa de calor y objetivo semanal, más la interfaz aislada y la persistencia en localStorage. El mismo archivo sirve en el navegador y en Node para los tests.</p><p class="small">Ruta en el proyecto: <span class="inline">app.js</span> · 582 líneas</p><pre>/*
+ * Diario de Estudio — HTML, CSS y JavaScript puros (sin frameworks ni build).
+ * Funciona abriendo index.html con doble clic (file://).
+ *
+ * La lógica de fechas/cálculos son funciones puras (reciben "hoy" como
+ * parámetro, sin DOM ni localStorage) para poder probarlas con node --test.
+ * Ver docs/constitution.md y la skill local-dates.
+ */
+(function (global) {
+  'use strict';
+
+  var STORAGE_KEY = 'diario-estudio-sesiones';
+
+  // Objetivo semanal (spec 002): clave propia, separada de la de sesiones,
+  // para que un objetivo corrupto o no persistible nunca toque el historial.
+  var WEEKLY_GOAL_STORAGE_KEY = 'diario-estudio-objetivo-semanal';
+  var WEEKLY_GOAL_ERROR_MESSAGE =
+    'Introduce un objetivo válido: un número entero de minutos mayor que 0, o deja el campo vacío o escribe 0 para quitarlo';
+  var MAX_SAFE_WEEKLY_GOAL_MINUTES = 9007199254740991;
+
+  /* ---------- Fechas locales (nunca UTC) ---------- */
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  // "AAAA-MM-DD" a partir de la fecha LOCAL del Date dado.
+  // Nunca uses toISOString(): devuelve la fecha en UTC y puede cambiar el día.
+  function formatLocalDate(date) {
+    return (
+      date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate())
+    );
+  }
+
+  function todayLocalString(now) {
+    return formatLocalDate(now instanceof Date ? now : new Date());
+  }
+
+  // "AAAA-MM-DD" -&gt; Date local. Nunca new Date("AAAA-MM-DD"): se interpreta en UTC.
+  function parseLocalDate(text) {
+    if (typeof text !== 'string') return null;
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+    if (!match) return null;
+    var year = Number(match[1]);
+    var month = Number(match[2]);
+    var day = Number(match[3]);
+    var date = new Date(year, month - 1, day);
+    // Rechaza fechas imposibles (p. ej. 2026-02-31) que Date "arregla" cambiando el día.
+    if (
+      date.getFullYear() !== year ||
+      date.getMonth() !== month - 1 ||
+      date.getDate() !== day
+    ) {
+      return null;
+    }
+    return date;
+  }
+
+  function isValidDateString(text) {
+    return parseLocalDate(text) !== null;
+  }
+
+  // Suma/resta días con setDate: 24 h no siempre es un día (cambio de hora).
+  function addDays(dateString, amount) {
+    var date = parseLocalDate(dateString);
+    if (!date) return null;
+    date.setDate(date.getDate() + amount);
+    return formatLocalDate(date);
+  }
+
+  function startOfWeekMonday(dateString) {
+    var date = parseLocalDate(dateString);
+    if (!date) return null;
+    var offset = (date.getDay() + 6) % 7; // lunes = 0
+    date.setDate(date.getDate() - offset);
+    return formatLocalDate(date);
+  }
+
+  /* ---------- Sesiones: validación y limpieza ---------- */
+
+  function validateSessionInput(input) {
+    var errors = [];
+    var date = input &amp;&amp; typeof input.date === 'string' ? input.date.trim() : '';
+    var topic = input &amp;&amp; typeof input.topic === 'string' ? input.topic.trim() : '';
+    var minutes = input ? Number(input.minutes) : NaN;
+
+    if (!isValidDateString(date)) errors.push('La fecha no es válida.');
+    if (!topic) errors.push('El tema es obligatorio.');
+    if (!Number.isFinite(minutes) || minutes &lt;= 0) {
+      errors.push('Los minutos deben ser un número mayor que 0.');
+    }
+    if (errors.length &gt; 0) return { ok: false, errors: errors, session: null };
+    return { ok: true, errors: [], session: { date: date, topic: topic, minutes: minutes } };
+  }
+
+  // Deja solo sesiones con forma válida {date, topic, minutes}; el resto se descarta.
+  function normalizeSessions(raw) {
+    if (!Array.isArray(raw)) return [];
+    var result = [];
+    raw.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var checked = validateSessionInput(item);
+      if (checked.ok) result.push(checked.session);
+    });
+    return result;
+  }
+
+  /* ---------- Objetivo semanal (spec 002) ---------- */
+
+  // Única definición de objetivo válido: entero positivo seguro (y finito).
+  function isValidWeeklyGoal(value) {
+    return (
+      typeof value === 'number' &amp;&amp;
+      Number.isFinite(value) &amp;&amp;
+      Number.isSafeInteger(value) &amp;&amp;
+      value &gt; 0
+    );
+  }
+
+  // Juzga el texto del campo: fijar, quitar o error (sin tocar la vista).
+  // La forma se decide con regex ANTES de Number(): Number aceptaría
+  // '300.0', '1e2', '+300' o '0x10', y parseInt aceptaría prefijos ('300abc').
+  function parseWeeklyGoalInput(text) {
+    if (typeof text !== 'string') return { status: 'error' };
+    var t = text.trim();
+    if (t === '' || t === '-0') return { status: 'clear' };
+    if (!/^[0-9]+$/.test(t)) return { status: 'error' };
+    var n = Number(t);
+    if (n === 0) return { status: 'clear' }; // '0', '000': solo ceros
+    if (isValidWeeklyGoal(n)) return { status: 'set', goalMinutes: n };
+    return { status: 'error' }; // por encima del entero seguro o no finito
+  }
+
+  /* ---------- Racha y estadísticas (funciones puras) ---------- */
+
+  function uniqueStudyDays(sessions, today) {
+    var days = {};
+    normalizeSessions(sessions).forEach(function (s) {
+      if (s.date &lt;= today) days[s.date] = true; // las futuras no suman
+    });
+    return Object.keys(days).sort();
+  }
+
+  // Racha actual: días consecutivos con sesión que terminan hoy.
+  // Si hoy aún no hay sesión pero ayer sí, la racha sigue viva (cuenta hasta ayer).
+  function calculateStreak(sessions, today) {
+    if (!isValidDateString(today)) return 0;
+    var days = uniqueStudyDays(sessions, today);
+    var studied = {};
+    days.forEach(function (d) { studied[d] = true; });
+
+    var cursor = today;
+    if (!studied[cursor]) cursor = addDays(cursor, -1);
+    var streak = 0;
+    while (studied[cursor]) {
+      streak += 1;
+      cursor = addDays(cursor, -1);
+    }
+    return streak;
+  }
+
+  // Mejor racha: la seguidilla más larga de días consecutivos (hasta hoy).
+  function calculateBestStreak(sessions, today) {
+    if (!isValidDateString(today)) return 0;
+    var days = uniqueStudyDays(sessions, today);
+    var best = 0;
+    var run = 0;
+    var previous = null;
+    days.forEach(function (day) {
+      run = previous !== null &amp;&amp; addDays(previous, 1) === day ? run + 1 : 1;
+      if (run &gt; best) best = run;
+      previous = day;
+    });
+    return best;
+  }
+
+  function minutesInRange(sessions, from, to) {
+    var total = 0;
+    normalizeSessions(sessions).forEach(function (s) {
+      if (s.date &gt;= from &amp;&amp; s.date &lt;= to) total += s.minutes;
+    });
+    return total;
+  }
+
+  function minutesThisWeek(sessions, today) {
+    var monday = startOfWeekMonday(today);
+    if (!monday) return 0;
+    return minutesInRange(sessions, monday, today);
+  }
+
+  // Progreso hacia el objetivo semanal (spec 002): null sin objetivo válido
+  // (o con today inválido, guarda defensiva). El porcentaje entero se calcula
+  // con aritmética exacta sobre el resto, nunca redondeando el cociente
+  // flotante: en las mitades exactas (57,5 %, 99,5 %) ese cociente puede caer mal.
+  function calculateWeeklyGoalProgress(sessions, goalMinutes, today) {
+    if (!isValidWeeklyGoal(goalMinutes) || !isValidDateString(today)) return null;
+    var accumulatedMinutes = minutesThisWeek(sessions, today);
+    var numerator = accumulatedMinutes * 100;
+    var percent = Math.floor(numerator / goalMinutes);
+    var remainder = numerator % goalMinutes;
+    if (remainder * 2 &gt;= goalMinutes) percent += 1; // mitades hacia arriba
+    percent = Math.min(Math.max(percent, 0), 100); // tope DESPUÉS de redondear
+    return {
+      goalMinutes: goalMinutes,
+      accumulatedMinutes: accumulatedMinutes,
+      remainingMinutes: Math.max(goalMinutes - accumulatedMinutes, 0),
+      percent: percent,
+      barRatio: Math.min(Math.max(accumulatedMinutes / goalMinutes, 0), 1),
+      completed: accumulatedMinutes &gt;= goalMinutes,
+    };
+  }
+
+  function studyDaysThisMonth(sessions, today) {
+    if (!isValidDateString(today)) return 0;
+    var monthPrefix = today.slice(0, 7);
+    return uniqueStudyDays(sessions, today).filter(function (d) {
+      return d.slice(0, 7) === monthPrefix;
+    }).length;
+  }
+
+  /* ---------- Mapa de calor (spec 001) ---------- */
+
+  function heatLevel(minutes) {
+    if (minutes &lt;= 0) return 0;
+    if (minutes &lt;= 30) return 1;
+    if (minutes &lt;= 60) return 2;
+    if (minutes &lt;= 90) return 3;
+    return 4;
+  }
+
+  // Semanas (completas, lunes→domingo) hasta la semana actual.
+  // Las celdas futuras (después de hoy) van con future=true y level 0.
+  function buildHeatmap(sessions, today, weeks) {
+    var totalWeeks = typeof weeks === 'number' &amp;&amp; weeks &gt; 0 ? Math.floor(weeks) : 12;
+    var lastMonday = startOfWeekMonday(today);
+    if (!lastMonday) return { weeks: [], start: null, end: today };
+    var firstMonday = addDays(lastMonday, -(totalWeeks - 1) * 7);
+
+    var byDay = {};
+    normalizeSessions(sessions).forEach(function (s) {
+      byDay[s.date] = (byDay[s.date] || 0) + s.minutes;
+    });
+
+    var result = [];
+    for (var w = 0; w &lt; totalWeeks; w += 1) {
+      var days = [];
+      for (var d = 0; d &lt; 7; d += 1) {
+        var dateText = addDays(firstMonday, w * 7 + d);
+        var minutes = byDay[dateText] || 0;
+        var future = dateText &gt; today;
+        days.push({
+          date: dateText,
+          minutes: future ? 0 : minutes,
+          level: future ? 0 : heatLevel(minutes),
+          future: future,
+        });
+      }
+      result.push({ days: days });
+    }
+    return { weeks: result, start: firstMonday, end: today };
+  }
+
+  /* ---------- Persistencia (localStorage) ---------- */
+
+  function defaultStorage() {
+    try {
+      return typeof localStorage !== 'undefined' ? localStorage : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function loadSessions(storage) {
+    var store = storage || defaultStorage();
+    if (!store) return [];
+    try {
+      var raw = store.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      return normalizeSessions(JSON.parse(raw));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveSessions(sessions, storage) {
+    var store = storage || defaultStorage();
+    if (!store) return false;
+    try {
+      store.setItem(STORAGE_KEY, JSON.stringify(normalizeSessions(sessions)));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Objetivo guardado -&gt; entero válido o null. Manda el valor ya interpretado
+  // (JSON.parse): '300.0'/'1e2' crudos son el entero 300/100 y valen; cualquier
+  // otro valor (0, negativos, decimales, texto, objetos, Infinity…) es sin
+  // objetivo, sin lanzar ni avisar (RF-14/RF-15).
+  function loadWeeklyGoal(storage) {
+    var store = storage || defaultStorage();
+    if (!store) return null;
+    try {
+      var raw = store.getItem(WEEKLY_GOAL_STORAGE_KEY);
+      if (raw === null || raw === undefined || raw === '') return null;
+      var parsed = JSON.parse(raw);
+      return isValidWeeklyGoal(parsed) ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // true si persistió. null borra la clave; un inválido no nulo no escribe
+  // nada. Sin almacenamiento o con cualquier fallo -&gt; false, nunca lanza (RF-16).
+  function saveWeeklyGoal(goalMinutes, storage) {
+    var store = storage || defaultStorage();
+    if (!store) return false;
+    if (goalMinutes !== null &amp;&amp; !isValidWeeklyGoal(goalMinutes)) return false;
+    try {
+      if (goalMinutes === null) {
+        store.removeItem(WEEKLY_GOAL_STORAGE_KEY);
+      } else {
+        store.setItem(WEEKLY_GOAL_STORAGE_KEY, JSON.stringify(goalMinutes));
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var api = {
+    STORAGE_KEY: STORAGE_KEY,
+    WEEKLY_GOAL_STORAGE_KEY: WEEKLY_GOAL_STORAGE_KEY,
+    WEEKLY_GOAL_ERROR_MESSAGE: WEEKLY_GOAL_ERROR_MESSAGE,
+    MAX_SAFE_WEEKLY_GOAL_MINUTES: MAX_SAFE_WEEKLY_GOAL_MINUTES,
+    formatLocalDate: formatLocalDate,
+    todayLocalString: todayLocalString,
+    parseLocalDate: parseLocalDate,
+    isValidDateString: isValidDateString,
+    addDays: addDays,
+    startOfWeekMonday: startOfWeekMonday,
+    validateSessionInput: validateSessionInput,
+    normalizeSessions: normalizeSessions,
+    parseWeeklyGoalInput: parseWeeklyGoalInput,
+    isValidWeeklyGoal: isValidWeeklyGoal,
+    calculateStreak: calculateStreak,
+    calculateBestStreak: calculateBestStreak,
+    minutesInRange: minutesInRange,
+    minutesThisWeek: minutesThisWeek,
+    calculateWeeklyGoalProgress: calculateWeeklyGoalProgress,
+    studyDaysThisMonth: studyDaysThisMonth,
+    heatLevel: heatLevel,
+    buildHeatmap: buildHeatmap,
+    loadSessions: loadSessions,
+    saveSessions: saveSessions,
+    loadWeeklyGoal: loadWeeklyGoal,
+    saveWeeklyGoal: saveWeeklyGoal,
+  };
+
+  if (typeof module !== 'undefined' &amp;&amp; module.exports) {
+    module.exports = api;
+  }
+  global.DiaryLogic = api;
+
+  /* ---------- Interfaz (solo en el navegador) ---------- */
+
+  function initUI() {
+    var form = document.getElementById('session-form');
+    var dateInput = document.getElementById('date-input');
+    var topicInput = document.getElementById('topic-input');
+    var minutesInput = document.getElementById('minutes-input');
+    var errorBox = document.getElementById('form-error');
+    var list = document.getElementById('sessions-list');
+    var emptyState = document.getElementById('empty-state');
+    var streakValue = document.getElementById('streak-value');
+    var streakLabel = document.getElementById('streak-label');
+    var bestValue = document.getElementById('best-streak-value');
+    var weekValue = document.getElementById('week-minutes-value');
+    var monthValue = document.getElementById('month-days-value');
+    var heatmapEl = document.getElementById('heatmap');
+    var goalInput = document.getElementById('weekly-goal-input');
+    var saveGoalButton = document.getElementById('save-weekly-goal');
+    var goalError = document.getElementById('weekly-goal-error');
+    var goalHint = document.getElementById('weekly-goal-hint');
+    var goalProgress = document.getElementById('weekly-goal-progress');
+    var goalProgressText = document.getElementById('weekly-goal-progress-text');
+    var goalBar = document.getElementById('weekly-goal-bar');
+    var goalBarFill = document.getElementById('weekly-goal-bar-fill');
+    var goalCompleted = document.getElementById('weekly-goal-completed');
+    if (!form || !list) return;
+
+    var sessions = loadSessions();
+    var weeklyGoal = loadWeeklyGoal(); // una sola vez al iniciar (RF-2)
+    if (goalInput) goalInput.value = weeklyGoal ? String(weeklyGoal) : '';
+
+    // aria-describedby: la invitación mientras es visible y el error si existe.
+    function syncGoalDescription() {
+      if (!goalInput) return;
+      var ids = [];
+      if (goalHint &amp;&amp; !goalHint.hidden) ids.push('weekly-goal-hint');
+      if (goalError &amp;&amp; !goalError.hidden) ids.push('weekly-goal-error');
+      if (ids.length &gt; 0) goalInput.setAttribute('aria-describedby', ids.join(' '));
+      else goalInput.removeAttribute('aria-describedby');
+    }
+
+    // Única acción de guardado: botón «Guardar objetivo» e Intro en el campo.
+    // Nunca al escribir ni al salir del campo, y ninguna rama mueve el foco.
+    function attemptSaveGoal() {
+      if (!goalInput) return;
+      var resultado = parseWeeklyGoalInput(goalInput.value);
+      if (resultado.status === 'error') {
+        // Error: se conserva el texto y el objetivo previo; no se recalcula.
+        if (goalError) {
+          goalError.textContent = WEEKLY_GOAL_ERROR_MESSAGE;
+          goalError.hidden = false;
+        }
+        goalInput.setAttribute('aria-invalid', 'true');
+        syncGoalDescription();
+        return;
+      }
+      if (goalError) {
+        goalError.hidden = true;
+        goalError.textContent = '';
+      }
+      goalInput.removeAttribute('aria-invalid');
+      var nuevoObjetivo = resultado.status === 'set' ? resultado.goalMinutes : null;
+      saveWeeklyGoal(nuevoObjetivo); // si no persistió, la vista aplica igual (RF-16)
+      weeklyGoal = nuevoObjetivo;
+      goalInput.value = nuevoObjetivo ? String(nuevoObjetivo) : '';
+      syncGoalDescription();
+      render();
+    }
+
+    function render() {
+      var today = todayLocalString(new Date());
+      var sorted = sessions
+        .map(function (s, i) { return { s: s, i: i }; })
+        .sort(function (a, b) {
+          if (a.s.date !== b.s.date) return a.s.date &lt; b.s.date ? 1 : -1;
+          return b.i - a.i;
+        })
+        .map(function (x) { return x.s; });
+
+      var currentStreak = calculateStreak(sessions, today);
+      if (streakValue) streakValue.textContent = String(currentStreak);
+      if (streakLabel) streakLabel.textContent = currentStreak === 1 ? 'día de racha' : 'días de racha';
+      if (bestValue) bestValue.textContent = String(calculateBestStreak(sessions, today));
+      if (weekValue) weekValue.textContent = minutesThisWeek(sessions, today) + ' min';
+      if (monthValue) monthValue.textContent = String(studyDaysThisMonth(sessions, today));
+
+      list.innerHTML = '';
+      sorted.forEach(function (s) {
+        var li = document.createElement('li');
+        li.className = 'session';
+
+        var when = document.createElement('span');
+        when.className = 'session-date';
+        var parsed = parseLocalDate(s.date);
+        when.textContent = parsed
+          ? parsed.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+          : s.date;
+
+        var topic = document.createElement('span');
+        topic.className = 'session-topic';
+        topic.textContent = s.topic;
+
+        var mins = document.createElement('span');
+        mins.className = 'session-minutes';
+        mins.textContent = s.minutes + ' min';
+
+        li.appendChild(when);
+        li.appendChild(topic);
+        li.appendChild(mins);
+        list.appendChild(li);
+      });
+
+      if (emptyState) emptyState.hidden = sorted.length &gt; 0;
+
+      if (heatmapEl) {
+        var heat = buildHeatmap(sessions, today, 12);
+        var studiedDays = 0;
+        heat.weeks.forEach(function (week) {
+          week.days.forEach(function (cell) { if (cell.level &gt; 0) studiedDays += 1; });
+        });
+        heatmapEl.setAttribute(
+          'aria-label',
+          'Mapa de calor de las últimas 12 semanas: ' + studiedDays + (studiedDays === 1 ? ' día estudiado' : ' días estudiados')
+        );
+        heatmapEl.innerHTML = '';
+        heat.weeks.forEach(function (week) {
+          var col = document.createElement('div');
+          col.className = 'heat-week';
+          week.days.forEach(function (cell) {
+            var dayEl = document.createElement('span');
+            dayEl.className = 'heat-day level-' + cell.level + (cell.future ? ' future' : '');
+            dayEl.title = cell.date + ' — ' + cell.minutes + ' min';
+            col.appendChild(dayEl);
+          });
+          heatmapEl.appendChild(col);
+        });
+      }
+
+      // Progreso del objetivo semanal. render() no toca el campo del objetivo
+      // ni el elemento de error (la permanencia del error es RF-5).
+      var progress = calculateWeeklyGoalProgress(sessions, weeklyGoal, today);
+      if (goalHint) goalHint.hidden = progress !== null;
+      if (goalProgress) goalProgress.hidden = progress === null;
+      if (progress === null) {
+        if (goalProgressText) goalProgressText.textContent = '';
+        if (goalCompleted) goalCompleted.hidden = true;
+      } else {
+        if (goalProgressText) {
+          goalProgressText.textContent =
+            'Esta semana: ' + progress.accumulatedMinutes + ' de ' + progress.goalMinutes +
+            ' min · faltan ' + progress.remainingMinutes + ' min · ' + progress.percent + ' %';
+        }
+        if (goalBarFill) goalBarFill.style.width = progress.barRatio * 100 + '%';
+        if (goalBar) {
+          goalBar.setAttribute('aria-valuenow', String(progress.barRatio * 100));
+          goalBar.setAttribute(
+            'aria-valuetext',
+            progress.accumulatedMinutes + ' de ' + progress.goalMinutes +
+              ' min, ' + progress.percent + ' %'
+          );
+        }
+        if (goalCompleted) goalCompleted.hidden = !progress.completed;
+      }
+      syncGoalDescription();
+    }
+
+    dateInput.value = todayLocalString(new Date());
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var checked = validateSessionInput({
+        date: dateInput.value,
+        topic: topicInput.value,
+        minutes: minutesInput.value,
+      });
+      if (!checked.ok) {
+        errorBox.textContent = checked.errors.join(' ');
+        errorBox.hidden = false;
+        var firstInvalid = !isValidDateString(dateInput.value.trim())
+          ? dateInput
+          : (!topicInput.value.trim() ? topicInput : minutesInput);
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+      errorBox.hidden = true;
+      errorBox.textContent = '';
+      sessions.push(checked.session);
+      saveSessions(sessions);
+      topicInput.value = '';
+      minutesInput.value = '';
+      dateInput.value = todayLocalString(new Date());
+      topicInput.focus();
+      render();
+    });
+
+    // Guardar el objetivo: solo clic en el botón e Intro dentro del campo.
+    if (saveGoalButton) saveGoalButton.addEventListener('click', attemptSaveGoal);
+    if (goalInput) {
+      goalInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          event.preventDefault(); // sin recarga ni envío de formulario
+          attemptSaveGoal();
+        }
+      });
+    }
+
+    render();
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initUI);
+    } else {
+      initUI();
+    }
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+</pre></section>
+<section class="annex"><h1>Anexo D · tests/app.test.js</h1><p>Los tests de la lógica pura con node --test, sin instalar nada. Ejecuta: node --test</p><p class="small">Ruta en el proyecto: <span class="inline">tests/app.test.js</span> · 467 líneas</p><pre>const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const Diary = require('../app.js');
+
+const TODAY = '2026-12-13'; // domingo (hora local, texto plano AAAA-MM-DD)
+const s = (date, minutes = 30, topic = 'Tema') =&gt; ({ date, topic, minutes });
+
+/* ---------- Fechas locales ---------- */
+
+test('formatLocalDate usa la hora local, no UTC', () =&gt; {
+  const d = new Date(2026, 0, 5, 0, 30); // 00:30 local: en UTC aún sería el día anterior en España
+  assert.equal(Diary.formatLocalDate(d), '2026-01-05');
+});
+
+test('parseLocalDate: new Date(año, mes-1, día), nunca UTC', () =&gt; {
+  const d = Diary.parseLocalDate('2026-12-13');
+  assert.equal(d.getFullYear(), 2026);
+  assert.equal(d.getMonth(), 11);
+  assert.equal(d.getDate(), 13);
+  assert.equal(Diary.formatLocalDate(d), '2026-12-13');
+});
+
+test('parseLocalDate rechaza fechas imposibles o mal formadas', () =&gt; {
+  assert.equal(Diary.parseLocalDate('2026-02-31'), null);
+  assert.equal(Diary.parseLocalDate('13/12/2026'), null);
+  assert.equal(Diary.parseLocalDate(''), null);
+  assert.equal(Diary.parseLocalDate(null), null);
+});
+
+test('addDays cruza fin de mes/año con setDate', () =&gt; {
+  assert.equal(Diary.addDays('2026-12-31', 1), '2027-01-01');
+  assert.equal(Diary.addDays('2026-03-01', -1), '2026-02-28');
+  assert.equal(Diary.addDays('nope', 1), null);
+});
+
+test('startOfWeekMonday: el lunes es el primer día', () =&gt; {
+  assert.equal(Diary.startOfWeekMonday('2026-12-13'), '2026-12-07'); // domingo -&gt; lunes anterior
+  assert.equal(Diary.startOfWeekMonday('2026-12-07'), '2026-12-07'); // lunes -&gt; él mismo
+});
+
+test('addDays/startOfWeekMonday en el cambio de hora de 2026 (regresión local-dates)', () =&gt; {
+  assert.equal(Diary.addDays('2026-03-28', 1), '2026-03-29'); // último domingo de marzo
+  assert.equal(Diary.addDays('2026-03-29', 1), '2026-03-30');
+  assert.equal(Diary.addDays('2026-10-25', 1), '2026-10-26'); // último domingo de octubre
+  assert.equal(Diary.startOfWeekMonday('2026-03-29'), '2026-03-23');
+  assert.equal(Diary.startOfWeekMonday('2026-10-25'), '2026-10-19');
+});
+
+/* ---------- Validación / normalización ---------- */
+
+test('validateSessionInput: tema obligatorio y minutos &gt; 0', () =&gt; {
+  assert.equal(Diary.validateSessionInput({ date: TODAY, topic: '  ', minutes: 30 }).ok, false);
+  assert.equal(Diary.validateSessionInput({ date: TODAY, topic: 'X', minutes: 0 }).ok, false);
+  assert.equal(Diary.validateSessionInput({ date: TODAY, topic: 'X', minutes: 'abc' }).ok, false);
+  assert.equal(Diary.validateSessionInput({ date: '2026-13-01', topic: 'X', minutes: 10 }).ok, false);
+  const good = Diary.validateSessionInput({ date: TODAY, topic: '  Fracciones ', minutes: '45' });
+  assert.equal(good.ok, true);
+  assert.deepEqual(good.session, { date: TODAY, topic: 'Fracciones', minutes: 45 });
+});
+
+test('normalizeSessions descarta elementos inválidos sin lanzar', () =&gt; {
+  const clean = Diary.normalizeSessions([s(TODAY), { date: 'bad' }, null, 42, s('2026-12-12', 10)]);
+  assert.equal(clean.length, 2);
+  assert.deepEqual(Diary.normalizeSessions('nope'), []);
+});
+
+/* ---------- Racha actual ---------- */
+
+test('racha: hoy+ayer+anteayer = 3', () =&gt; {
+  const sessions = [s('2026-12-11'), s('2026-12-12'), s(TODAY)];
+  assert.equal(Diary.calculateStreak(sessions, TODAY), 3);
+});
+
+test('racha: si hoy no hay sesión pero ayer sí, sigue viva', () =&gt; {
+  const sessions = [s('2026-12-11'), s('2026-12-12')];
+  assert.equal(Diary.calculateStreak(sessions, TODAY), 2);
+});
+
+test('racha: un hueco la corta', () =&gt; {
+  const sessions = [s('2026-12-10'), s(TODAY)]; // falta el 12... y el 11,12 -&gt; solo hoy
+  const sessions2 = [s('2026-12-10'), s('2026-12-11'), s(TODAY)]; // falta el 12
+  assert.equal(Diary.calculateStreak(sessions, TODAY), 1);
+  assert.equal(Diary.calculateStreak(sessions2, TODAY), 1);
+});
+
+test('racha: varias sesiones el mismo día cuentan como un día', () =&gt; {
+  const sessions = [s(TODAY, 10), s(TODAY, 20), s(TODAY, 15)];
+  assert.equal(Diary.calculateStreak(sessions, TODAY), 1);
+});
+
+test('racha: las fechas futuras no suman ni rompen', () =&gt; {
+  const sessions = [s('2026-12-12'), s('2026-12-25')];
+  assert.equal(Diary.calculateStreak(sessions, TODAY), 1);
+});
+
+test('racha: sin sesiones = 0', () =&gt; {
+  assert.equal(Diary.calculateStreak([], TODAY), 0);
+});
+
+/* ---------- Mejor racha, semana y mes ---------- */
+
+test('mejor racha: la seguidilla más larga (ignorando futuras)', () =&gt; {
+  const sessions = [
+    s('2026-12-01'), s('2026-12-02'), s('2026-12-03'), s('2026-12-04'), // 4
+    s('2026-12-11'), s(TODAY), // 11 y 13 no son consecutivos: rachas de 1
+    s('2026-12-20'), s('2026-12-21'), s('2026-12-22'), s('2026-12-23'), s('2026-12-24'), // futuras: no cuentan
+  ];
+  assert.equal(Diary.calculateBestStreak(sessions, TODAY), 4);
+});
+
+test('mejor racha: sin sesiones = 0 y varias el mismo día cuentan 1', () =&gt; {
+  assert.equal(Diary.calculateBestStreak([], TODAY), 0);
+  assert.equal(Diary.calculateBestStreak([s(TODAY, 10), s(TODAY, 20), s(TODAY, 15)], TODAY), 1);
+  assert.equal(Diary.calculateBestStreak([s(TODAY)], 'no-es-fecha'), 0);
+});
+
+test('minutosThisWeek: suma lunes..hoy, ignora antes/futuro', () =&gt; {
+  const sessions = [
+    s('2026-12-06', 99), // domingo ANTERIOR a esta semana
+    s('2026-12-07', 20), // lunes
+    s(TODAY, 40),
+    s('2026-12-20', 99), // futuro
+  ];
+  assert.equal(Diary.minutesThisWeek(sessions, TODAY), 60);
+});
+
+test('studyDaysThisMonth: días únicos del mes hasta hoy', () =&gt; {
+  const sessions = [s('2026-11-30'), s('2026-12-01'), s('2026-12-01', 5), s(TODAY), s('2026-12-31')];
+  assert.equal(Diary.studyDaysThisMonth(sessions, TODAY), 2);
+});
+
+test('studyDaysThisMonth: día 1 sin sesiones propias, vacío y today inválido = 0', () =&gt; {
+  assert.equal(Diary.studyDaysThisMonth([s('2026-11-30')], '2026-12-01'), 0);
+  assert.equal(Diary.studyDaysThisMonth([], TODAY), 0);
+  assert.equal(Diary.studyDaysThisMonth([s(TODAY)], 'no-es-fecha'), 0);
+});
+
+/* ---------- Mapa de calor (spec 001) ---------- */
+
+test('heatLevel: fronteras 0 / 30 / 60 / 90', () =&gt; {
+  assert.equal(Diary.heatLevel(0), 0);
+  assert.equal(Diary.heatLevel(1), 1);
+  assert.equal(Diary.heatLevel(30), 1);
+  assert.equal(Diary.heatLevel(31), 2);
+  assert.equal(Diary.heatLevel(60), 2);
+  assert.equal(Diary.heatLevel(61), 3);
+  assert.equal(Diary.heatLevel(90), 3);
+  assert.equal(Diary.heatLevel(91), 4);
+  assert.equal(Diary.heatLevel(240), 4);
+  assert.equal(Diary.heatLevel(-5), 0);
+  assert.equal(Diary.heatLevel(0.5), 1);
+  assert.equal(Diary.heatLevel(30.5), 2);
+  assert.equal(Diary.heatLevel(60.5), 3);
+  assert.equal(Diary.heatLevel(90.5), 4);
+});
+
+test('buildHeatmap: 12 semanas x 7 días, suma el mismo día (RF-3)', () =&gt; {
+  const sessions = [s(TODAY, 20), s(TODAY, 25)]; // 45 min hoy -&gt; nivel 2
+  const heat = Diary.buildHeatmap(sessions, TODAY, 12);
+  assert.equal(heat.weeks.length, 12);
+  const all = heat.weeks.flatMap((w) =&gt; w.days);
+  assert.equal(all.length, 84);
+  const todayCell = all.find((c) =&gt; c.date === TODAY);
+  assert.equal(todayCell.minutes, 45);
+  assert.equal(todayCell.level, 2);
+  assert.equal(todayCell.future, false);
+});
+
+test('buildHeatmap: las celdas futuras van a nivel 0 (RF-4)', () =&gt; {
+  // Hoy es lunes: el resto de la semana actual son celdas futuras.
+  const heat = Diary.buildHeatmap([s('2026-12-20', 120)], '2026-12-07', 2);
+  const future = heat.weeks.flatMap((w) =&gt; w.days).filter((c) =&gt; c.future);
+  assert.ok(future.length &gt; 0);
+  assert.ok(future.every((c) =&gt; c.level === 0 &amp;&amp; c.minutes === 0));
+});
+
+test('buildHeatmap: hoy lunes solo tiene 1 celda pasada en su semana', () =&gt; {
+  const monday = '2026-12-07';
+  const heat = Diary.buildHeatmap([], monday, 1);
+  const days = heat.weeks[0].days;
+  assert.equal(days[0].date, monday);
+  assert.equal(days[0].future, false);
+  assert.equal(days[1].future, true);
+});
+
+test('buildHeatmap: sin sesiones no lanza y todo es nivel 0 (RF-6)', () =&gt; {
+  const heat = Diary.buildHeatmap([], TODAY);
+  assert.ok(heat.weeks.flatMap((w) =&gt; w.days).every((c) =&gt; c.level === 0));
+  assert.equal(heat.start, '2026-09-21'); // lunes de hace 11 semanas (domingo 13 dic)
+});
+
+/* ---------- Persistencia ---------- */
+
+test('save/loadSessions con storage falso usan la clave oficial', () =&gt; {
+  const data = {};
+  const fake = {
+    getItem: (k) =&gt; (k in data ? data[k] : null),
+    setItem: (k, v) =&gt; { data[k] = v; },
+  };
+  assert.equal(Diary.STORAGE_KEY, 'diario-estudio-sesiones');
+  assert.equal(Diary.saveSessions([s(TODAY, 15)], fake), true);
+  assert.deepEqual(Diary.loadSessions(fake), [s(TODAY, 15)]);
+  assert.deepEqual(Diary.loadSessions({ getItem: () =&gt; '{roto', setItem: () =&gt; {} }), []);
+});
+
+/* ---------- Objetivo semanal: parseo de entrada (spec 002) ---------- */
+
+test('parseWeeklyGoalInput: válidos fijan el objetivo (RF-3)', () =&gt; {
+  assert.deepEqual(Diary.parseWeeklyGoalInput('300'), { status: 'set', goalMinutes: 300 });
+  assert.deepEqual(Diary.parseWeeklyGoalInput(' 300 '), { status: 'set', goalMinutes: 300 });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('0300'), { status: 'set', goalMinutes: 300 });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('1000000000'), { status: 'set', goalMinutes: 1000000000 });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('9007199254740991'), { status: 'set', goalMinutes: 9007199254740991 });
+});
+
+test('parseWeeklyGoalInput: vacío, 0 o -0 quitan el objetivo (RF-4)', () =&gt; {
+  assert.deepEqual(Diary.parseWeeklyGoalInput(''), { status: 'clear' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('   '), { status: 'clear' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('0'), { status: 'clear' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('000'), { status: 'clear' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('-0'), { status: 'clear' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput(' -0 '), { status: 'clear' });
+});
+
+test('parseWeeklyGoalInput: entradas no admitidas dan error (RF-5)', () =&gt; {
+  assert.deepEqual(Diary.parseWeeklyGoalInput('-5'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('-00'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('-0.0'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('300.0'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('300,5'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('0.0'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('1e2'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('+300'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('+0'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('0x10'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('300abc'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('abc'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('Infinity'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('3 00'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('3\t00'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('9007199254740993'), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('1' + '0'.repeat(21)), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('1' + '0'.repeat(308)), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput('9'.repeat(400)), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput(null), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput(undefined), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput(300), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput(true), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput(false), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput({}), { status: 'error' });
+  assert.deepEqual(Diary.parseWeeklyGoalInput([]), { status: 'error' });
+});
+
+test('isValidWeeklyGoal: solo enteros positivos seguros (RF-3, RF-14)', () =&gt; {
+  assert.equal(Diary.isValidWeeklyGoal(1), true);
+  assert.equal(Diary.isValidWeeklyGoal(300), true);
+  assert.equal(Diary.isValidWeeklyGoal(9007199254740991), true);
+  assert.equal(Diary.isValidWeeklyGoal(null), false);
+  assert.equal(Diary.isValidWeeklyGoal(0), false);
+  assert.equal(Diary.isValidWeeklyGoal(-5), false);
+  assert.equal(Diary.isValidWeeklyGoal(300.5), false);
+  assert.equal(Diary.isValidWeeklyGoal('300'), false);
+  assert.equal(Diary.isValidWeeklyGoal(true), false);
+  assert.equal(Diary.isValidWeeklyGoal(NaN), false);
+  assert.equal(Diary.isValidWeeklyGoal(Infinity), false);
+  assert.equal(Diary.isValidWeeklyGoal({}), false);
+  assert.equal(Diary.isValidWeeklyGoal([]), false);
+  assert.equal(Diary.isValidWeeklyGoal(9007199254740992), false);
+});
+
+/* ---------- Objetivo semanal: cálculo del progreso (spec 002) ---------- */
+
+test('calculateWeeklyGoalProgress: sin objetivo válido o today inválido -&gt; null (RF-6)', () =&gt; {
+  const sessions = [s(TODAY, 30)];
+  [null, 0, -5, 300.5, '300', true, NaN, Infinity, {}].forEach((goal) =&gt; {
+    assert.equal(Diary.calculateWeeklyGoalProgress(sessions, goal, TODAY), null);
+  });
+  assert.equal(Diary.calculateWeeklyGoalProgress(sessions, 300, 'no-es-fecha'), null);
+});
+
+test('calculateWeeklyGoalProgress: acumulado lunes-&gt;hoy, futuras fuera (RF-11, RF-12)', () =&gt; {
+  const wednesday = '2026-12-09'; // miércoles de la misma semana
+  const sessions = [
+    s('2026-12-06', 99), // domingo de la semana ANTERIOR: fuera
+    s('2026-12-07', 20), // lunes: dentro
+    s(wednesday, 30), // hoy: dentro
+    s('2026-12-10', 99), // mañana, dentro de la misma semana: fuera
+    s('2026-12-13', 50), // domingo de la misma semana (futuro): fuera
+    s('2026-12-20', 99), // futuro lejano: fuera
+  ];
+  assert.deepEqual(Diary.calculateWeeklyGoalProgress(sessions, 100, wednesday), {
+    goalMinutes: 100, accumulatedMinutes: 50, remainingMinutes: 50,
+    percent: 50, barRatio: 0.5, completed: false,
+  });
+});
+
+test('calculateWeeklyGoalProgress: varias sesiones el mismo día suman; hoy lunes y sin sesiones (RF-13)', () =&gt; {
+  const sameDay = [s(TODAY, 10), s(TODAY, 20), s(TODAY, 15)];
+  assert.deepEqual(Diary.calculateWeeklyGoalProgress(sameDay, 90, TODAY), {
+    goalMinutes: 90, accumulatedMinutes: 45, remainingMinutes: 45,
+    percent: 50, barRatio: 0.5, completed: false,
+  });
+  const monday = '2026-12-07';
+  const mondaySessions = [s('2026-12-06', 99), s(monday, 25), s('2026-12-08', 99)];
+  assert.deepEqual(Diary.calculateWeeklyGoalProgress(mondaySessions, 50, monday), {
+    goalMinutes: 50, accumulatedMinutes: 25, remainingMinutes: 25,
+    percent: 50, barRatio: 0.5, completed: false,
+  });
+  assert.deepEqual(Diary.calculateWeeklyGoalProgress([], 300, TODAY), {
+    goalMinutes: 300, accumulatedMinutes: 0, remainingMinutes: 300,
+    percent: 0, barRatio: 0, completed: false,
+  });
+});
+
+test('calculateWeeklyGoalProgress: semana nueva solo cuenta la semana de today (RF-11)', () =&gt; {
+  const nextMonday = '2026-12-14';
+  const sessions = [
+    s('2026-12-07', 40), // semana anterior
+    s(TODAY, 80), // domingo de la semana anterior (13 dic)
+    s(nextMonday, 10), // lunes de la semana nueva
+  ];
+  assert.deepEqual(Diary.calculateWeeklyGoalProgress(sessions, 100, nextMonday), {
+    goalMinutes: 100, accumulatedMinutes: 10, remainingMinutes: 90,
+    percent: 10, barRatio: 0.1, completed: false,
+  });
+});
+
+test('calculateWeeklyGoalProgress: porcentaje entero exacto y bordes de mitad (RF-8)', () =&gt; {
+  assert.deepEqual(Diary.calculateWeeklyGoalProgress([s(TODAY, 120)], 300, TODAY), {
+    goalMinutes: 300, accumulatedMinutes: 120, remainingMinutes: 180,
+    percent: 40, barRatio: 0.4, completed: false,
+  });
+  assert.deepEqual(Diary.calculateWeeklyGoalProgress([s(TODAY, 1)], 200, TODAY), {
+    goalMinutes: 200, accumulatedMinutes: 1, remainingMinutes: 199,
+    percent: 1, barRatio: 0.005, completed: false,
+  });
+  assert.deepEqual(Diary.calculateWeeklyGoalProgress([s(TODAY, 23)], 40, TODAY), {
+    goalMinutes: 40, accumulatedMinutes: 23, remainingMinutes: 17,
+    percent: 58, barRatio: 0.575, completed: false,
+  });
+  // 99,5 % redondea a 100 % mostrado pero NO es cumplimiento (RF-8/RF-9)
+  assert.deepEqual(Diary.calculateWeeklyGoalProgress([s(TODAY, 199)], 200, TODAY), {
+    goalMinutes: 200, accumulatedMinutes: 199, remainingMinutes: 1,
+    percent: 100, barRatio: 0.995, completed: false,
+  });
+  assert.deepEqual(Diary.calculateWeeklyGoalProgress([s(TODAY, 1)], 1000, TODAY), {
+    goalMinutes: 1000, accumulatedMinutes: 1, remainingMinutes: 999,
+    percent: 0, barRatio: 0.001, completed: false,
+  });
+});
+
+test('calculateWeeklyGoalProgress: cumplido al alcanzar o superar, acumulado real (RF-7, RF-9)', () =&gt; {
+  assert.deepEqual(Diary.calculateWeeklyGoalProgress([s(TODAY, 300)], 300, TODAY), {
+    goalMinutes: 300, accumulatedMinutes: 300, remainingMinutes: 0,
+    percent: 100, barRatio: 1, completed: true,
+  });
+  assert.deepEqual(Diary.calculateWeeklyGoalProgress([s(TODAY, 350)], 300, TODAY), {
+    goalMinutes: 300, accumulatedMinutes: 350, remainingMinutes: 0,
+    percent: 100, barRatio: 1, completed: true,
+  });
+});
+
+/* ---------- Objetivo semanal: persistencia (spec 002) ---------- */
+
+function fakeStorage(initial) {
+  const data = Object.assign({}, initial);
+  return {
+    data: data,
+    getItem: (k) =&gt; (k in data ? data[k] : null),
+    setItem: (k, v) =&gt; { data[k] = v; },
+    removeItem: (k) =&gt; { delete data[k]; },
+  };
+}
+
+test('save/loadWeeklyGoal: round-trip con la clave propia (RF-2, RF-3, RF-4)', () =&gt; {
+  assert.equal(Diary.WEEKLY_GOAL_STORAGE_KEY, 'diario-estudio-objetivo-semanal');
+  assert.notEqual(Diary.WEEKLY_GOAL_STORAGE_KEY, Diary.STORAGE_KEY);
+  const fake = fakeStorage();
+  assert.equal(Diary.saveWeeklyGoal(300, fake), true);
+  assert.equal(fake.data[Diary.WEEKLY_GOAL_STORAGE_KEY], '300'); // JSON del número
+  assert.equal(fake.data[Diary.STORAGE_KEY], undefined); // nunca la clave de sesiones
+  assert.equal(Diary.loadWeeklyGoal(fake), 300);
+  assert.equal(Diary.saveWeeklyGoal(null, fake), true); // quitar = borrar la clave
+  assert.equal(Diary.WEEKLY_GOAL_STORAGE_KEY in fake.data, false);
+  assert.equal(Diary.loadWeeklyGoal(fake), null);
+});
+
+test('loadWeeklyGoal: clave ausente o almacenamiento que lanza -&gt; null (RF-15)', () =&gt; {
+  assert.equal(Diary.loadWeeklyGoal(fakeStorage()), null);
+  assert.equal(Diary.loadWeeklyGoal({}), null); // sin métodos: no lanza
+  const throwing = {
+    getItem: () =&gt; { throw new Error('no disponible'); },
+    setItem: () =&gt; {},
+    removeItem: () =&gt; {},
+  };
+  assert.equal(Diary.loadWeeklyGoal(throwing), null);
+});
+
+test('loadWeeklyGoal: corrupto -&gt; sin objetivo; interpretados enteros valen (RF-14)', () =&gt; {
+  const corrupt = ['0', '-5', '300.5', '"300"', 'true', '{}', '[]', 'null', '{roto', '', '1e999'];
+  corrupt.forEach((raw) =&gt; {
+    const fake = fakeStorage({ [Diary.WEEKLY_GOAL_STORAGE_KEY]: raw });
+    assert.equal(Diary.loadWeeklyGoal(fake), null);
+  });
+  // Manda el valor ya interpretado: '300.0' y '1e2' crudos son el entero 300 / 100
+  assert.equal(Diary.loadWeeklyGoal(fakeStorage({ [Diary.WEEKLY_GOAL_STORAGE_KEY]: '300.0' })), 300);
+  assert.equal(Diary.loadWeeklyGoal(fakeStorage({ [Diary.WEEKLY_GOAL_STORAGE_KEY]: '1e2' })), 100);
+  // Sobrescritura: un guardado válido encima del corrupto carga el válido
+  const overwritten = fakeStorage({ [Diary.WEEKLY_GOAL_STORAGE_KEY]: '{roto' });
+  assert.equal(Diary.saveWeeklyGoal(300, overwritten), true);
+  assert.equal(Diary.loadWeeklyGoal(overwritten), 300);
+  // Corrupto -&gt; quitar: saveWeeklyGoal(null) sobre el corrupto deja sin objetivo
+  const cleared = fakeStorage({ [Diary.WEEKLY_GOAL_STORAGE_KEY]: '300.5' });
+  assert.equal(Diary.saveWeeklyGoal(null, cleared), true);
+  assert.equal(Diary.loadWeeklyGoal(cleared), null);
+});
+
+test('saveWeeklyGoal: escritura rechazada o sin métodos -&gt; false sin lanzar (RF-16)', () =&gt; {
+  const setThrows = {
+    getItem: () =&gt; null,
+    setItem: () =&gt; { throw new Error('lleno'); },
+    removeItem: () =&gt; {},
+  };
+  assert.equal(Diary.saveWeeklyGoal(300, setThrows), false);
+  const removeThrows = {
+    getItem: () =&gt; '300',
+    setItem: () =&gt; {},
+    removeItem: () =&gt; { throw new Error('no borra'); },
+  };
+  assert.equal(Diary.saveWeeklyGoal(null, removeThrows), false);
+  assert.equal(Diary.saveWeeklyGoal(300, {}), false); // objeto vacío, sin métodos
+  assert.equal(Diary.saveWeeklyGoal(null, {}), false);
+  // Falso mínimo sin removeItem: guardar null devuelve false sin lanzar
+  const minimal = fakeStorage({ [Diary.WEEKLY_GOAL_STORAGE_KEY]: '300' });
+  delete minimal.removeItem;
+  assert.equal(Diary.saveWeeklyGoal(null, minimal), false);
+  assert.equal(minimal.data[Diary.WEEKLY_GOAL_STORAGE_KEY], '300'); // la clave sigue
+});
+
+test('saveWeeklyGoal: inválido no nulo no escribe nada y devuelve false (RF-14)', () =&gt; {
+  const invalid = [0, -5, 300.5, '300', NaN, Infinity, true, {}, 9007199254740992];
+  const empty = fakeStorage();
+  invalid.forEach((goal) =&gt; {
+    assert.equal(Diary.saveWeeklyGoal(goal, empty), false);
+    assert.equal(Diary.WEEKLY_GOAL_STORAGE_KEY in empty.data, false);
+  });
+  const seeded = fakeStorage({ [Diary.WEEKLY_GOAL_STORAGE_KEY]: '300' });
+  invalid.forEach((goal) =&gt; {
+    assert.equal(Diary.saveWeeklyGoal(goal, seeded), false);
+    assert.equal(seeded.data[Diary.WEEKLY_GOAL_STORAGE_KEY], '300'); // valor previo intacto
+  });
+});
+
+test('objetivo semanal: guardar/quitar/corromper no toca las sesiones (RF-14, RF-16)', () =&gt; {
+  const sessions = [s(TODAY, 15), s('2026-12-12', 20)];
+  const fake = fakeStorage();
+  assert.equal(Diary.saveSessions(sessions, fake), true);
+  const rawSessions = fake.data[Diary.STORAGE_KEY];
+  assert.equal(Diary.saveWeeklyGoal(300, fake), true);
+  assert.deepEqual(Diary.loadSessions(fake), sessions);
+  fake.data[Diary.WEEKLY_GOAL_STORAGE_KEY] = '{roto'; // corromper a mano el objetivo
+  assert.deepEqual(Diary.loadSessions(fake), sessions);
+  assert.equal(Diary.saveWeeklyGoal(null, fake), true);
+  assert.deepEqual(Diary.loadSessions(fake), sessions);
+  assert.equal(fake.data[Diary.STORAGE_KEY], rawSessions); // clave de sesiones intacta
+});
+</pre></section>
+<section class="annex"><h1>Anexo E · opencode.json</h1><p>La configuración del proyecto para OpenCode: modelo gratuito por defecto y los servidores MCP declarados. GitHub usa tu token por variable de entorno, nunca escrita en el archivo.</p><p class="small">Ruta en el proyecto: <span class="inline">opencode.json</span> · 38 líneas</p><pre>{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/big-pickle",
+  "mcp": {
+    "servers": {
+      "chrome-devtools": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "chrome-devtools-mcp@latest",
+          "--no-usage-statistics"
+        ]
+      },
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:GITHUB_PERSONAL_ACCESS_TOKEN}"
+        }
+      },
+      "figma": {
+        "type": "remote",
+        "url": "https://mcp.figma.com/mcp"
+      },
+      "supabase": {
+        "type": "remote",
+        "url": "https://mcp.supabase.com/mcp"
+      }
+    }
+  }
+}
+</pre></section>
+<section class="annex"><h1>Anexo F · Estructura final del proyecto</h1><pre>diario-de-estudio/
+├── index.html            Estructura (script clásico, sin type="module")
+├── styles.css            Estilos, responsive
+├── app.js                Lógica pura (fechas, racha, mapa, objetivo) + UI + persistencia
+├── tests/
+│   └── app.test.js       Tests con node --test (sin instalar nada)
+├── AGENTS.md             Reglas del proyecto para la IA
+├── MEMORY.md             Memoria entre sesiones
+├── docs/
+│   ├── constitution.md   Los 6 principios
+│   └── capa-1..5-*.md    Apuntes propios por capa del curso
+├── specs/
+│   ├── 001-heat-map/     spec.md, plan.md, tasks.md (mapa de calor)
+│   └── 002-objetivo-semanal/  spec.md, plan.md, tasks.md (objetivo semanal)
+├── .agents/skills/       sdd/ y local-dates/
+├── .opencode/
+│   ├── agents/           coordinator, planner, implementer, reviewer
+│   └── commands/         feature y la familia /sdd-*
+└── opencode.json         Modelo por defecto + MCP (Chrome DevTools, Context7, GitHub, Figma, Supabase)</pre><p>Con esto y los capítulos anteriores tienes el curso completo y reproducible: la aplicación, el arnés que la guía y el flujo de trabajo para repetirlo con cualquier proyecto nuevo.</p></section>
+</body>
+</html>
